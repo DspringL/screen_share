@@ -1,92 +1,149 @@
-# screen_share
+# ScreenShare - 跨平台屏幕共享系统
 
+一个基于 Tauri 2.0 的跨平台屏幕共享应用程序，支持主控端和被控端模式。
 
+## 功能特性
 
-## Getting started
+- 🖥️ **跨平台支持**：macOS (Intel/Apple Silicon)、Windows、Linux
+- 🎯 **双模式运行**：图形界面 (GUI) 和命令行 (CLI) 模式
+- 🔒 **安全认证**：支持密码保护和连接授权
+- 📊 **多画质选择**：流畅、平衡、原始三种画质级别
+- 🔄 **自动重连**：网络中断后自动恢复连接
+- 📝 **会话历史**：保存常用连接地址
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 技术栈
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### 前端
+- React 18
+- TypeScript
+- TailwindCSS
+- Zustand (状态管理)
 
-## Add your files
+### 后端
+- Rust
+- Tauri 2.0
+- Tokio (异步运行时)
+- xcap (屏幕捕获)
+- WebSocket (网络通信)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## 开发环境要求
+
+- Node.js 18+
+- Rust 1.70+
+- npm 或 yarn
+
+### 平台特定依赖
+
+#### Linux
+```bash
+# Debian/Ubuntu
+sudo apt-get update
+sudo apt-get install -y \
+  libwebkit2gtk-4.1-dev \
+  libgtk-3-dev \
+  libayatana-appindicator3-dev \
+  librsvg2-dev \
+  libx11-dev \
+  libxrandr-dev \
+  libxcb1-dev \
+  libxcb-shm0-dev \
+  libwayland-dev
+
+# CentOS（或 RHEL、Fedora)
+sudo yum install -y \
+  webkit2gtk41-devel \
+  gtk3-devel \
+  libappindicator-gtk3-devel \
+  librsvg2-devel \
+  libX11-devel \
+  libXrandr-devel \
+  libxcb-devel \
+  libxcb-util-devel \
+  wayland-devel
+```
+
+## 快速开始
+
+### 安装依赖
+
+```bash
+npm install
+```
+
+### 开发模式
+
+```bash
+npm run tauri:dev
+```
+
+### 构建应用
+
+```bash
+# 构建当前平台
+npm run tauri:build
+
+# 构建所有平台
+npm run build:all
+```
+
+### CLI 模式
+
+```bash
+# 构建 CLI 工具
+cargo build --release --bin screenshare-agent-cli
+
+# 运行 CLI 工具
+./src-tauri/target/release/screenshare-agent-cli --help
+```
+
+## 项目结构
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.hanokl.com/ai/screen_share.git
-git branch -M main
-git push -uf origin main
+screenshare/
+├── src/                      # 前端代码
+│   ├── components/          # React 组件
+│   ├── pages/               # 页面
+│   └── main.tsx             # 入口文件
+├── src-tauri/               # Tauri 后端
+│   ├── src/
+│   │   ├── main.rs         # GUI 模式入口
+│   │   ├── cli.rs          # CLI 模式入口
+│   │   ├── capture/        # 屏幕捕获模块
+│   │   ├── network/        # 网络通信模块
+│   │   └── codec/          # 编解码模块
+│   └── Cargo.toml
+├── package.json
+└── README.md
 ```
 
-## Integrate with your tools
+## 代码规范
 
-- [ ] [Set up project integrations](https://gitlab.hanokl.com/ai/screen_share/-/settings/integrations)
+### 前端
 
-## Collaborate with your team
+```bash
+# 代码检查
+npm run lint
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+# 代码格式化
+npm run format
 
-## Test and Deploy
+# 格式检查
+npm run format:check
+```
 
-Use the built-in continuous integration in GitLab.
+### 后端
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+# Clippy 检查
+cargo clippy --all-targets --all-features
 
-***
+# 代码格式化
+cargo fmt
 
-# Editing this README
+# 格式检查
+cargo fmt -- --check
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 许可证
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+MIT License

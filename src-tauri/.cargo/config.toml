@@ -1,0 +1,30 @@
+# Cargo 配置文件
+
+[build]
+# 增量编译以加快开发构建速度
+incremental = true
+
+# 针对不同平台的优化
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+
+[target.aarch64-apple-darwin]
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/INCREMENTAL"]
+
+[target.x86_64-unknown-linux-gnu]
+rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+
+# 开发环境配置
+[profile.dev]
+opt-level = 0
+debug = true
+
+# 发布环境配置
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
