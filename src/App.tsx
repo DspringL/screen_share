@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AgentPage } from "./pages/AgentPage";
 
 function App() {
   const [mode, setMode] = useState<"controller" | "agent" | null>(null);
@@ -28,12 +29,14 @@ function App() {
     );
   }
 
+  if (mode === "agent") {
+    return <AgentPage />;
+  }
+
   return (
     <div className="h-screen bg-gray-900 text-white p-8">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold">
-          {mode === "controller" ? "主控端" : "被控端"}
-        </h1>
+        <h1 className="text-2xl font-bold">主控端</h1>
         <button
           onClick={() => setMode(null)}
           className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded transition-colors"
@@ -42,7 +45,7 @@ function App() {
         </button>
       </div>
       <div className="text-center text-gray-400 mt-20">
-        <p>{mode === "controller" ? "主控端界面开发中..." : "被控端界面开发中..."}</p>
+        <p>主控端界面开发中...</p>
       </div>
     </div>
   );
