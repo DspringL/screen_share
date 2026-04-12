@@ -278,60 +278,57 @@ const VideoCell: React.FC<{
 
   return (
     <div
-      className="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-700 hover:border-blue-500 transition-colors cursor-pointer"
+      className="relative bg-gray-900 rounded-xl overflow-hidden cursor-pointer transition-all duration-200"
+      style={{ border: '1px solid rgba(255,255,255,0.06)', minHeight: '120px' }}
       onDoubleClick={() => onFullscreen(stream.agentId)}
+      onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(224,90,122,0.4)')}
+      onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)')}
     >
-      <canvas
-        ref={canvasRef}
-        className="w-full h-full object-contain bg-gray-900"
-        style={{ minHeight: '120px' }}
-      />
+      <canvas ref={canvasRef} className="w-full h-full object-contain bg-gray-950" style={{ minHeight: '120px' }} />
 
-      {/* 等待关键帧状态 */}
+      {/* 等待关键帧 */}
       {isWaitingForKeyframe && !hasError && supportsWebCodecs && (
-        <div className="absolute inset-0 flex items-center justify-center text-gray-400 text-sm">
+        <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-pulse">等待关键帧...</div>
-            <div className="text-xs mt-1">正在同步视频流</div>
+            <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin mx-auto mb-2"
+              style={{ borderColor: '#e05a7a', borderTopColor: 'transparent' }} />
+            <div className="text-xs text-gray-500">同步中...</div>
           </div>
         </div>
       )}
 
-      {/* 无帧时显示占位 */}
+      {/* 无帧占位 */}
       {!stream.frameData && !isWaitingForKeyframe && !hasError && supportsWebCodecs && (
-        <div className="absolute inset-0 flex items-center justify-center text-gray-500 text-sm">
-          等待画面...
-        </div>
+        <div className="absolute inset-0 flex items-center justify-center text-gray-600 text-xs">等待画面...</div>
       )}
 
       {/* 错误状态 */}
       {hasError && (
-        <div className="absolute inset-0 flex items-center justify-center text-red-400 text-sm">
-          <div className="text-center">
-            <div>解码失败</div>
-            <div className="text-xs mt-1">{errorMessage}</div>
-            <button 
-              onClick={handleRetry}
-              className="mt-2 px-2 py-1 bg-red-600 hover:bg-red-700 rounded text-xs text-white"
-            >
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center px-4">
+            <div className="text-2xl mb-2">⚠️</div>
+            <div className="text-xs text-gray-400 mb-2">{errorMessage}</div>
+            <button onClick={handleRetry}
+              className="px-3 py-1 rounded-lg text-xs font-medium transition-all"
+              style={{ background: 'rgba(224,90,122,0.15)', border: '1px solid rgba(224,90,122,0.3)', color: '#e05a7a' }}>
               重试
             </button>
           </div>
         </div>
       )}
 
-      {/* 被控端标签 */}
-      <div className="absolute top-2 left-2 bg-black bg-opacity-60 px-2 py-0.5 rounded text-white text-xs">
-        {stream.displayName} {frameCountRef.current > 0 && `(${frameCountRef.current})`}
+      {/* 标签 */}
+      <div className="absolute top-2 left-2 px-2 py-0.5 rounded-lg text-xs text-white"
+        style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}>
+        {stream.displayName} {frameCountRef.current > 0 && <span style={{ color: '#e05a7a' }}>({frameCountRef.current})</span>}
       </div>
 
       {/* 全屏按钮 */}
-      <button
-        onClick={() => onFullscreen(stream.agentId)}
-        className="absolute top-2 right-2 bg-black bg-opacity-60 hover:bg-opacity-80 p-1.5 rounded text-white transition-colors"
-        title="全屏显示"
-      >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button onClick={() => onFullscreen(stream.agentId)}
+        className="absolute top-2 right-2 w-7 h-7 rounded-lg flex items-center justify-center transition-all opacity-0 hover:opacity-100"
+        style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
+        title="全屏显示">
+        <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
             d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
         </svg>
@@ -356,19 +353,24 @@ export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frame
 
   if (streams.length === 0) {
     return (
-      <div className="flex items-center justify-center h-full bg-gray-900 text-gray-400">
-        <div className="text-center">
-          <p className="text-xl mb-2">暂无连接的被控端</p>
-          <p className="text-sm">等待被控端连接...</p>
+      <div className="flex items-center justify-center h-full" style={{ background: '#0f0f13' }}>
+        <div className="text-center animate-fade-in-up">
+          <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
+            style={{ background: 'rgba(224,90,122,0.08)', border: '1px solid rgba(224,90,122,0.15)' }}>
+            <svg className="w-8 h-8" style={{ color: '#e05a7a', opacity: 0.6 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p className="text-gray-400 text-sm font-medium mb-1">暂无连接的被控端</p>
+          <p className="text-gray-600 text-xs">等待被控端连接...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div
-      className="grid gap-2 p-4 h-full bg-gray-900"
-      style={{
+    <div className="grid gap-2 p-3 h-full" style={{ background: '#0f0f13',
         gridTemplateColumns: `repeat(${layout.cols}, 1fr)`,
         gridTemplateRows: `repeat(${layout.rows}, 1fr)`,
       }}

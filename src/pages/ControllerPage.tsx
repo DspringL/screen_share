@@ -367,14 +367,12 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
   }, [fullscreenAgent]);
 
   return (
-    <div className="h-screen flex flex-col bg-gray-900 text-white">
-      {/* 全屏视图 - 最高优先级 */}
+    <div className="h-screen flex flex-col text-white" style={{ background: '#0f0f13' }}>
+      {/* 全屏视图 */}
       {fullscreenAgent && (
         <FullscreenView
           agentId={fullscreenAgent}
-          displayName={
-            streams.find(s => s.agentId === fullscreenAgent)?.displayName || fullscreenAgent
-          }
+          displayName={streams.find(s => s.agentId === fullscreenAgent)?.displayName || fullscreenAgent}
           frameData={streams.find(s => s.agentId === fullscreenAgent)?.frameData}
           isKeyframe={streams.find(s => s.agentId === fullscreenAgent)?.isKeyframe}
           frameId={streams.find(s => s.agentId === fullscreenAgent)?.frameId}
@@ -383,112 +381,128 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
         />
       )}
 
-      {/* 正常界面 - 全屏时完全隐藏 */}
       {!fullscreenAgent && (
         <>
           {/* 顶部工具栏 */}
-          <div className="bg-gray-800 border-b border-gray-700 p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                {onBack && (
-                  <button
-                    onClick={async () => {
-                      if (serverRunning) {
-                        const msg = connections.length > 0
-                          ? `当前有 ${connections.length} 个被控端连接，确认停止服务器并返回吗？`
-                          : '确认停止服务器并返回吗？';
-                        if (!window.confirm(msg)) return;
-                        try { await invoke('stop_server'); } catch { /* ignore */ }
-                        setServerRunning(false);
-                        setStreams([]);
-                        setConnections([]);
-                      }
-                      onBack();
-                    }}
-                    className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
-                    title="返回模式选择"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                    </svg>
-                  </button>
-                )}
-                <h1 className="text-xl font-bold">屏幕共享 - 主控端</h1>
-                
-                {!serverRunning ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      value={serverPort}
-                      onChange={(e) => setServerPort(Number(e.target.value))}
-                      className="px-3 py-1 bg-gray-700 rounded border border-gray-600 w-24"
-                      placeholder="端口"
-                    />
-                    <button
-                      onClick={handleStartServer}
-                      className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded transition-colors"
-                    >
-                      启动服务器
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <span className="text-green-500">● 运行中 (端口 {serverPort})</span>
-                    <button
-                      onClick={handleStopServer}
-                      className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded transition-colors"
-                    >
-                      停止服务器
-                    </button>
-                  </div>
-                )}
-              </div>
-
+          <div className="flex-shrink-0 px-4 py-3 flex items-center justify-between"
+            style={{ background: 'rgba(255,255,255,0.03)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <div className="flex items-center gap-3">
+              {onBack && (
+                <button
+                  onClick={async () => {
+                    if (serverRunning) {
+                      const msg = connections.length > 0
+                        ? `当前有 ${connections.length} 个被控端连接，确认停止服务器并返回吗？`
+                        : '确认停止服务器并返回吗？';
+                      if (!window.confirm(msg)) return;
+                      try { await invoke('stop_server'); } catch { /* ignore */ }
+                      setServerRunning(false); setStreams([]); setConnections([]);
+                    }
+                    onBack();
+                  }}
+                  className="w-8 h-8 rounded-xl flex items-center justify-center transition-all hover:-translate-x-0.5"
+                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                  <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+              )}
               <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShowConnections(!showConnections)}
-                  className={`px-4 py-2 rounded transition-colors ${
-                    showConnections ? 'bg-blue-600' : 'bg-gray-700 hover:bg-gray-600'
-                  }`}
-                >
-                  连接列表 ({connections.length})
-                </button>
-                <button
-                  onClick={() => setShowSettings(!showSettings)}
-                  className={`px-4 py-2 rounded transition-colors ${
-                    showSettings ? 'bg-blue-600' : 'bg-gray-700 hover:bg-gray-600'
-                  }`}
-                >
-                  设置
-                </button>
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+                  style={{ background: 'linear-gradient(135deg, #e05a7a, #8b1a2a)' }}>
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <span className="text-sm font-semibold text-white">主控端</span>
               </div>
+              {!serverRunning ? (
+                <div className="flex items-center gap-2 ml-2">
+                  <input type="number" value={serverPort}
+                    onChange={(e) => setServerPort(Number(e.target.value))}
+                    className="w-20 px-2 py-1.5 rounded-lg text-white text-xs text-center"
+                    style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }} />
+                  <button onClick={handleStartServer}
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-all btn-primary">
+                    启动服务器
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 ml-2">
+                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs"
+                    style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)' }}>
+                    <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+                    <span style={{ color: '#10b981' }}>端口 {serverPort}</span>
+                  </div>
+                  <button onClick={handleStopServer}
+                    className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                    style={{ background: 'rgba(224,90,122,0.12)', border: '1px solid rgba(224,90,122,0.25)', color: '#e05a7a' }}>
+                    停止
+                  </button>
+                </div>
+              )}
             </div>
-
-            {/* 错误提示 */}
-            {error && (
-              <div className="mt-2 p-2 bg-red-900 border border-red-700 rounded text-sm">
-                {error}
-              </div>
-            )}
-
-            {/* 调试工具栏（开发模式或 debug 构建时显示） */}
-            {(import.meta.env.DEV || import.meta.env.VITE_DEBUG_BUILD === 'true') && <DebugBar role="controller" />}
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowConnections(!showConnections)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                style={{
+                  background: showConnections ? 'rgba(224,90,122,0.15)' : 'rgba(255,255,255,0.06)',
+                  border: `1px solid ${showConnections ? 'rgba(224,90,122,0.4)' : 'rgba(255,255,255,0.1)'}`,
+                  color: showConnections ? '#e05a7a' : '#9ca3af',
+                }}>
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                {connections.length > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full font-bold"
+                    style={{ background: '#e05a7a', color: 'white', fontSize: '10px' }}>
+                    {connections.length}
+                  </span>
+                )}
+                连接
+              </button>
+              <button onClick={() => setShowSettings(!showSettings)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                style={{
+                  background: showSettings ? 'rgba(224,90,122,0.15)' : 'rgba(255,255,255,0.06)',
+                  border: `1px solid ${showSettings ? 'rgba(224,90,122,0.4)' : 'rgba(255,255,255,0.1)'}`,
+                  color: showSettings ? '#e05a7a' : '#9ca3af',
+                }}>
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><circle cx="12" cy="12" r="3" />
+                </svg>
+                设置
+              </button>
+            </div>
           </div>
 
-          {/* 主内容区域 */}
+          {error && (
+            <div className="mx-4 mt-2 px-4 py-2.5 rounded-xl text-sm flex items-center gap-2"
+              style={{ background: 'rgba(224,90,122,0.1)', border: '1px solid rgba(224,90,122,0.25)', color: '#e05a7a' }}>
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              {error}
+            </div>
+          )}
+
+          {(import.meta.env.DEV || import.meta.env.VITE_DEBUG_BUILD === 'true') && <DebugBar role="controller" />}
+
           <div className="flex-1 flex overflow-hidden">
-            {/* 网格视图 */}
-            <div className="flex-1">
+            <div className="flex-1 overflow-hidden">
               <GridView streams={streams} onFullscreen={handleFullscreen} frameKeyframeMap={frameKeyframeMapRef} agentKeyframeRef={agentKeyframeRef} canvasRefMap={canvasRefMap} />
             </div>
 
-            {/* 侧边栏 */}
             {(showConnections || showSettings) && (
-              <div className="w-96 bg-gray-800 border-l border-gray-700 overflow-y-auto">
-                <div className="p-4">
+              <div className="w-80 overflow-y-auto flex-shrink-0"
+                style={{ background: 'rgba(255,255,255,0.02)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}>
+                <div className="p-4 space-y-4">
                   {showConnections && (
-                    <div className="mb-6">
-                      <h2 className="text-lg font-semibold mb-4">连接列表</h2>
+                    <div>
+                      <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">连接列表</h2>
                       <ConnectionList
                         connections={connections}
                         onDisconnect={handleDisconnect}
@@ -498,10 +512,9 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
                       />
                     </div>
                   )}
-
                   {showSettings && (
                     <div>
-                      <h2 className="text-lg font-semibold mb-4">设置</h2>
+                      <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">设置</h2>
                       <SettingsPanel
                         qualityLevel={settings.qualityLevel}
                         acceptanceMode={settings.acceptanceMode}

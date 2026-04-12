@@ -2,70 +2,114 @@ import { useState, useEffect } from "react";
 import { AgentPage } from "./pages/AgentPage";
 import { ControllerPage } from "./pages/ControllerPage";
 
-// 自动测试模式：通过 Vite define 注入
-// - VITE_AUTO_MODE=controller：主控端自动启动服务器
-// - VITE_AUTO_MODE=agent：被控端自动连接
 const AUTO_MODE = import.meta.env.VITE_AUTO_MODE as string;
 const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
 function App() {
   const [mode, setMode] = useState<"controller" | "agent" | null>(null);
 
-  // 自动测试模式：跳过模式选择界面
   useEffect(() => {
-    if (AUTO_MODE === "controller") {
-      console.log("[AutoTest] 自动模式：主控端");
-      setMode("controller");
-    } else if (AUTO_MODE === "agent") {
-      console.log("[AutoTest] 自动模式：被控端，目标地址:", AUTO_AGENT_ADDRESS);
-      setMode("agent");
-    }
+    if (AUTO_MODE === "controller") setMode("controller");
+    else if (AUTO_MODE === "agent") setMode("agent");
   }, []);
 
   if (!mode) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-900">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-white mb-8">ScreenShare</h1>
-          <p className="text-gray-400 mb-8">选择运行模式</p>
-          <div className="flex gap-4 justify-center">
+      <div className="flex items-center justify-center h-screen"
+        style={{ background: 'radial-gradient(ellipse at 50% 0%, #1a0a10 0%, #0f0f13 60%)' }}>
+
+        {/* 背景装饰光晕 */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-20 blur-3xl pointer-events-none"
+          style={{ background: 'radial-gradient(circle, #e05a7a 0%, transparent 70%)' }} />
+
+        <div className="text-center animate-fade-in-up relative z-10">
+          {/* Logo 区域 */}
+          <div className="mb-3 flex justify-center">
+            <div className="w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl"
+              style={{ background: 'linear-gradient(135deg, #e05a7a 0%, #8b1a2a 100%)', boxShadow: '0 8px 32px rgba(224,90,122,0.4)' }}>
+              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+          </div>
+
+          {/* 标题 */}
+          <h1 className="text-5xl font-bold mb-2 tracking-tight"
+            style={{ background: 'linear-gradient(135deg, #fff 30%, #e05a7a 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            分心有术
+          </h1>
+          <p className="text-sm mb-1" style={{ color: '#e05a7a', letterSpacing: '0.15em' }}>DaiL</p>
+          <p className="text-gray-500 text-sm mb-10">人生有一站的精彩，一岁有一岁的味道</p>
+
+          {/* 模式选择卡片 */}
+          <div className="flex gap-5 justify-center">
             <button
               onClick={() => setMode("controller")}
-              className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+              className="group relative w-44 p-6 rounded-2xl text-left transition-all duration-300 hover:-translate-y-1"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(224,90,122,0.5)')}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)')}
             >
-              主控端
+              <div className="w-10 h-10 rounded-xl mb-4 flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #e05a7a22, #e05a7a44)' }}>
+                <svg className="w-5 h-5" style={{ color: '#e05a7a' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div className="text-white font-semibold mb-1">主控端</div>
+              <div className="text-gray-500 text-xs leading-relaxed">接收并查看远程屏幕画面</div>
+              <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <svg className="w-4 h-4" style={{ color: '#e05a7a' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
             </button>
+
             <button
               onClick={() => setMode("agent")}
-              className="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors"
+              className="group relative w-44 p-6 rounded-2xl text-left transition-all duration-300 hover:-translate-y-1"
+              style={{
+                background: 'rgba(255,255,255,0.04)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                boxShadow: '0 4px 24px rgba(0,0,0,0.3)',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(224,90,122,0.5)')}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)')}
             >
-              被控端
+              <div className="w-10 h-10 rounded-xl mb-4 flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #e05a7a22, #e05a7a44)' }}>
+                <svg className="w-5 h-5" style={{ color: '#e05a7a' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div className="text-white font-semibold mb-1">被控端</div>
+              <div className="text-gray-500 text-xs leading-relaxed">共享本机屏幕给主控端</div>
+              <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <svg className="w-4 h-4" style={{ color: '#e05a7a' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
             </button>
           </div>
+
+          <p className="text-gray-600 text-xs mt-10">© 2026 种庄稼的伯伯</p>
         </div>
       </div>
     );
   }
 
   if (mode === "agent") {
-    return (
-      <AgentPage
-        onBack={() => setMode(null)}
-        autoConnect={AUTO_MODE === "agent" ? AUTO_AGENT_ADDRESS : undefined}
-      />
-    );
+    return <AgentPage onBack={() => setMode(null)} autoConnect={AUTO_MODE === "agent" ? AUTO_AGENT_ADDRESS : undefined} />;
   }
 
-  if (mode === "controller") {
-    return (
-      <ControllerPage
-        onBack={() => setMode(null)}
-        autoStart={AUTO_MODE === "controller"}
-      />
-    );
-  }
-
-  return null;
+  return <ControllerPage onBack={() => setMode(null)} autoStart={AUTO_MODE === "controller"} />;
 }
 
 export default App;
