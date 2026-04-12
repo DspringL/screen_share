@@ -32,7 +32,7 @@ impl ControllerManager {
             .unwrap_or_else(|e| {
                 tracing::warn!("Failed to create AliasManager with default storage: {}", e);
                 // 使用临时路径作为后备
-                AliasManager::new(std::env::temp_dir().join("screenshare_aliases.json"))
+                AliasManager::new(std::env::temp_dir().join("dail_aliases.json"))
             });
 
         Self {

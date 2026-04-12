@@ -677,7 +677,7 @@ pub async fn save_log_file(content: String, role: Option<String>) -> Result<Stri
     
     let role_str = role.as_deref().unwrap_or("app");
     let filename = format!(
-        "screenshare-{}-{}.txt",
+        "dail-{}-{}.txt",
         role_str,
         chrono::Local::now().format("%Y%m%d_%H%M%S")
     );

@@ -69,7 +69,7 @@ impl ControllerConfig {
     fn config_path() -> Result<PathBuf> {
         let mut path = dirs::config_local_dir()
             .ok_or_else(|| anyhow::anyhow!("Failed to get config directory"))?;
-        path.push("screenshare");
+        path.push("dail");
         path.push("controller.json");
         Ok(path)
     }
@@ -133,7 +133,7 @@ impl AgentConfig {
     fn config_path() -> Result<PathBuf> {
         let mut path = dirs::config_local_dir()
             .ok_or_else(|| anyhow::anyhow!("Failed to get config directory"))?;
-        path.push("screenshare");
+        path.push("dail");
         path.push("agent.json");
         Ok(path)
     }

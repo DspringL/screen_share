@@ -1,21 +1,21 @@
 [package]
-name = "screenshare"
+name = "dail"
 version = "1.0.0"
 description = "一站有一站的精彩"
 authors = ["种庄稼的伯伯"]
 edition = "2021"
-default-run = "screenshare"
+default-run = "dail"
 
 [lib]
-name = "screenshare_lib"
+name = "dail_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "screenshare"
+name = "dail"
 path = "src/main.rs"
 
 [[bin]]
-name = "screenshare-agent-cli"
+name = "dail-agent-cli"
 path = "src/cli.rs"
 
 [build-dependencies]
