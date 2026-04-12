@@ -219,8 +219,8 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
           </div>
         </div>
 
-        {/* 调试工具栏（仅开发模式） */}
-        {import.meta.env.DEV && <DebugBar role="agent" showMockCapture />}
+        {/* 调试工具栏（开发模式或 debug 构建时显示） */}
+        {(import.meta.env.DEV || import.meta.env.VITE_DEBUG_BUILD === 'true') && <DebugBar role="agent" showMockCapture />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* 左侧：连接输入和状态 */}
