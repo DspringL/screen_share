@@ -12,11 +12,7 @@ export default defineConfig({
       ignored: ["**/src-tauri/**"],
     },
   },
-  // 主控端：不注入 VITE_AUTO_MODE（正常模式）
-  define: {
-    'import.meta.env.VITE_AUTO_MODE': JSON.stringify('controller'),
-    'import.meta.env.VITE_AUTO_AGENT_ADDRESS': JSON.stringify(''),
-  },
+  // 正常模式不注入 VITE_AUTO_MODE，保留模式选择界面
   test: {
     globals: true,
     environment: 'jsdom',
