@@ -66,13 +66,15 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
   const handleConnect = async (address: string, password?: string) => {
     setConnectionStatus(Status.Connecting);
     setCurrentAddress(address);
-    setError(undefined);
+    setError(undefined);  // 清除旧错误
     try {
       await invoke('connect', { address, password: password || null });
       await loadSessionHistory();
     } catch (err) {
       setConnectionStatus(Status.Disconnected);
-      setError(typeof err === 'string' ? err : '连接失败');
+      setCurrentAddress(undefined);
+      const msg = typeof err === 'string' ? err : (err instanceof Error ? err.message : '连接失败，请检查地址和网络');
+      setError(msg);
     }
   };
 
@@ -99,8 +101,10 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
   const handleClearHistory = async () => {
     try {
       await invoke('clear_session_history');
-      await loadSessionHistory();
+      setSessionHistory([]);  // 直接清空本地状态，不等后端刷新
+      console.log('会话历史已清空');
     } catch (err) {
+      console.error('清空历史失败:', err);
       setError(typeof err === 'string' ? err : '清空历史失败');
     }
   };
@@ -137,6 +141,18 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="space-y-5 animate-fade-in-up" style={{ animationDelay: '0.05s' }}>
+            {/* 错误提示（始终显示，不依赖连接状态） */}
+            {error && (
+              <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl text-sm"
+                style={{ background: 'rgba(224,90,122,0.1)', border: '1px solid rgba(224,90,122,0.3)', color: '#e05a7a' }}>
+                <svg className="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>{error}</span>
+              </div>
+            )}
+
             {!isConnected && (
               <ConnectionInput onConnect={handleConnect} disabled={isConnecting} initialAddress={selectedAddress} />
             )}
