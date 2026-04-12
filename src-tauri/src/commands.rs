@@ -195,12 +195,21 @@ pub async fn get_session_history(
 #[tauri::command]
 pub async fn clear_session_history(state: State<'_, AgentState>) -> Result<(), String> {
     tracing::info!("Command: clear_session_history");
-
     let mut manager = state.manager.lock().await;
     manager.clear_session_history().await.map_err(|e| e.to_string())?;
-
     tracing::info!("Session history cleared");
     Ok(())
+}
+
+/// 删除单条会话历史
+#[tauri::command]
+pub async fn remove_session_history(
+    address: String,
+    state: State<'_, AgentState>,
+) -> Result<(), String> {
+    tracing::info!("Command: remove_session_history({})", address);
+    let mut manager = state.manager.lock().await;
+    manager.remove_session_history_entry(&address).await.map_err(|e| e.to_string())
 }
 
 /// 获取当前连接状态

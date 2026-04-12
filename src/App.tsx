@@ -8,7 +8,7 @@ const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
 const WINDOW_SIZES = {
   home:       { width: 400,  height: 400,  minWidth: 400, minHeight: 400, resizable: false },
-  controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600, resizable: true  },
+  controller: { width: 1024, height: 768,  minWidth: 800, minHeight: 600, resizable: true  },
   agent:      { width: 760,  height: 600,  minWidth: 600, minHeight: 480, resizable: true  },
 };
 

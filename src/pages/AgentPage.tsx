@@ -121,6 +121,16 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
     }
   };
 
+  const handleDeleteEntry = async (address: string) => {
+    try {
+      await invoke('remove_session_history', { address });
+      setSessionHistory(prev => prev.filter(r => r.address !== address));
+    } catch (err) {
+      console.error('删除历史失败:', err);
+      showError(typeof err === 'string' ? err : '删除失败');
+    }
+  };
+
   const isConnecting = connectionStatus === Status.Connecting;
   const isConnected = connectionStatus === Status.Connected || connectionStatus === Status.Disconnecting;
 
@@ -175,6 +185,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
           </div>
           <div className="animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
             <SessionHistory history={sessionHistory} onSelectAddress={setSelectedAddress}
+              onDeleteEntry={handleDeleteEntry}
               onClearHistory={handleClearHistory} disabled={isConnecting} />
           </div>
         </div>

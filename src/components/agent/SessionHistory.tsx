@@ -3,6 +3,7 @@ import { SessionRecord } from '../../types/agent';
 interface SessionHistoryProps {
   history: SessionRecord[];
   onSelectAddress: (address: string) => void;
+  onDeleteEntry?: (address: string) => void;
   onClearHistory?: () => void;
   disabled?: boolean;
 }
@@ -20,7 +21,7 @@ const formatTime = (isoString: string): string => {
   return date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 };
 
-export function SessionHistory({ history, onSelectAddress, onClearHistory, disabled = false }: SessionHistoryProps) {
+export function SessionHistory({ history, onSelectAddress, onDeleteEntry, onClearHistory, disabled = false }: SessionHistoryProps) {
   return (
     <div className="rounded-2xl p-6"
       style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
@@ -58,26 +59,42 @@ export function SessionHistory({ history, onSelectAddress, onClearHistory, disab
       ) : (
         <div className="space-y-2">
           {history.map((record, index) => (
-            <button key={`${record.address}-${index}`}
-              onClick={() => onSelectAddress(record.address)}
-              disabled={disabled}
-              className="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 group disabled:opacity-50"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(224,90,122,0.3)'; e.currentTarget.style.background = 'rgba(224,90,122,0.06)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; }}>
-              <div className="flex items-center justify-between">
-                <div className="flex-1 min-w-0">
-                  <p className="text-white text-sm font-mono truncate group-hover:text-pink-300 transition-colors">
-                    {record.address}
-                  </p>
-                  <p className="text-gray-600 text-xs mt-0.5">{formatTime(record.lastConnected)}</p>
+            <div key={`${record.address}-${index}`} className="relative group">
+              <button
+                onClick={() => onSelectAddress(record.address)}
+                disabled={disabled}
+                className="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 disabled:opacity-50"
+                style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(224,90,122,0.3)'; e.currentTarget.style.background = 'rgba(224,90,122,0.06)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.06)'; e.currentTarget.style.background = 'rgba(255,255,255,0.03)'; }}>
+                <div className="flex items-center justify-between pr-5">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white text-sm font-mono truncate group-hover:text-pink-300 transition-colors">
+                      {record.address}
+                    </p>
+                    <p className="text-gray-600 text-xs mt-0.5">{formatTime(record.lastConnected)}</p>
+                  </div>
+                  <svg className="w-4 h-4 text-gray-600 group-hover:text-pink-400 transition-colors flex-shrink-0 ml-3"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
                 </div>
-                <svg className="w-4 h-4 text-gray-600 group-hover:text-pink-400 transition-colors flex-shrink-0 ml-3"
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </button>
+              </button>
+              {/* 删除按钮，hover 时显示 */}
+              {onDeleteEntry && (
+                <button
+                  onClick={() => onDeleteEntry(record.address)}
+                  disabled={disabled}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg flex items-center justify-center
+                    opacity-0 group-hover:opacity-100 transition-opacity duration-150 disabled:hidden"
+                  style={{ background: 'rgba(224,90,122,0.15)', color: '#e05a7a' }}
+                  title="删除此记录">
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </div>
           ))}
           <p className="text-gray-700 text-xs text-center pt-2">最多保存 10 条</p>
         </div>

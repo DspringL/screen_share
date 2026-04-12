@@ -70,6 +70,7 @@ fn main() {
             commands::disconnect,
             commands::get_session_history,
             commands::clear_session_history,
+            commands::remove_session_history,
             commands::get_connection_status,
             // 主控端命令
             commands::start_server,

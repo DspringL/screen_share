@@ -165,6 +165,11 @@ impl AgentManager {
             .context("Failed to clear session history")
     }
 
+    pub async fn remove_session_history_entry(&mut self, address: &str) -> Result<()> {
+        self.session_manager.remove_history_entry(address).await
+            .context("Failed to remove session history entry")
+    }
+
     pub fn is_connected(&self) -> bool {
         self.session_manager.is_connected()
     }
