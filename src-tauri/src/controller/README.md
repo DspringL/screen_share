@@ -18,7 +18,7 @@
 **使用示例**：
 
 ```rust
-use screenshare::controller::ConnectionManager;
+use ichun::controller::ConnectionManager;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -58,8 +58,8 @@ async fn main() -> anyhow::Result<()> {
 **使用示例**：
 
 ```rust
-use screenshare::controller::DisplayManager;
-use screenshare::network::protocol::QualityLevel;
+use ichun::controller::DisplayManager;
+use ichun::network::protocol::QualityLevel;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -162,8 +162,8 @@ DisplayManager 根据被控端数量自动计算最优的网格布局：
 完整的主控端集成示例：
 
 ```rust
-use screenshare::controller::{ConnectionManager, DisplayManager};
-use screenshare::network::protocol::{Message, QualityLevel};
+use ichun::controller::{ConnectionManager, DisplayManager};
+use ichun::network::protocol::{Message, QualityLevel};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -206,11 +206,11 @@ async fn main() -> anyhow::Result<()> {
 运行单元测试：
 
 ```bash
-cargo test --package screenshare --lib controller::display_manager::tests
+cargo test --package ichun --lib controller::display_manager::tests
 ```
 
 运行所有测试：
 
 ```bash
-cargo test --package screenshare --lib
+cargo test --package ichun --lib
 ```

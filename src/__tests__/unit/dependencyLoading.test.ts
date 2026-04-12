@@ -136,7 +136,7 @@ describe('依赖项加载测试', () => {
     });
 
     it('应该有正确的包信息', () => {
-      expect(cargoContent).toContain('name = "screenshare"');
+      expect(cargoContent).toContain('name = "ichun"');
       expect(cargoContent).toContain('version = "1.0.0"');
     });
   });
@@ -287,7 +287,7 @@ describe('依赖项加载测试', () => {
       const packagePath = path.join(projectRoot, 'package.json');
       const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf-8'));
       
-      expect(packageJson.name).toBe('screenshare');
+      expect(packageJson.name).toBe('ichun');
       expect(packageJson.version).toBe('1.0.0');
       expect(packageJson.description).toContain('屏幕共享');
     });

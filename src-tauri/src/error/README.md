@@ -32,7 +32,7 @@
 `ErrorRecovery` 结构体提供了指数退避重试机制：
 
 ```rust
-use screenshare_lib::error::ErrorRecovery;
+use ichun_lib::error::ErrorRecovery;
 
 #[tokio::main]
 async fn main() {
@@ -71,7 +71,7 @@ async fn main() {
 ### 初始化日志系统
 
 ```rust
-use screenshare_lib::logging::{init_logging, LogConfig, LogLevel};
+use ichun_lib::logging::{init_logging, LogConfig, LogLevel};
 
 fn main() {
     // 使用默认配置（Info级别，仅控制台输出）
@@ -79,7 +79,7 @@ fn main() {
     
     // 或使用自定义配置
     let config = LogConfig::new(LogLevel::Debug)
-        .with_file_output(PathBuf::from("/var/log/screenshare.log"))
+        .with_file_output(PathBuf::from("/var/log/ichun.log"))
         .with_timestamp(true)
         .with_target(true);
     
@@ -90,13 +90,13 @@ fn main() {
 ### CLI模式日志
 
 ```rust
-use screenshare_lib::logging::{init_cli_logging, LogLevel};
+use ichun_lib::logging::{init_cli_logging, LogLevel};
 
 fn main() {
     // CLI模式日志配置
     init_cli_logging(
         LogLevel::Info,
-        Some(PathBuf::from("/var/log/screenshare-cli.log")),
+        Some(PathBuf::from("/var/log/ichun-cli.log")),
         false, // verbose模式
     ).unwrap();
 }
@@ -141,7 +141,7 @@ trace!("进入函数 process_frame");
 - 为用户提供清晰的错误消息
 
 ```rust
-use screenshare_lib::error::{AppError, NetworkError};
+use ichun_lib::error::{AppError, NetworkError};
 
 fn connect_to_server(address: &str) -> Result<Connection, AppError> {
     let connection = establish_connection(address)

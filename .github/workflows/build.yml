@@ -84,7 +84,7 @@ jobs:
         if: matrix.platform == 'macos-latest'
         uses: actions/upload-artifact@v4
         with:
-          name: screenshare-${{ matrix.name }}-${{ github.event.inputs.build_type || 'release' }}
+          name: ichun-${{ matrix.name }}-${{ github.event.inputs.build_type || 'release' }}
           retention-days: 7
           path: |
             src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
@@ -96,7 +96,7 @@ jobs:
         if: matrix.platform == 'windows-latest'
         uses: actions/upload-artifact@v4
         with:
-          name: screenshare-${{ matrix.name }}-${{ github.event.inputs.build_type || 'release' }}
+          name: ichun-${{ matrix.name }}-${{ github.event.inputs.build_type || 'release' }}
           retention-days: 7
           path: |
             src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
@@ -132,7 +132,7 @@ jobs:
         with:
           # tag 名即版本号，如 v1.0.0
           tag_name: ${{ github.ref_name }}
-          name: ScreenShare ${{ github.ref_name }}
+          name: ichun ${{ github.ref_name }}
           # 自动从 git log 生成 changelog（两个 tag 之间的提交记录）
           generate_release_notes: true
           # 是否为预发布版本：tag 含 -beta/-rc/-alpha 时自动标记

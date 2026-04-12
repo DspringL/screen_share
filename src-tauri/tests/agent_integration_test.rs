@@ -2,7 +2,7 @@
 //
 // 测试 CaptureManager、SessionManager 和 NetworkClient 的集成
 
-use screenshare_lib::agent::AgentManager;
+use ichun_lib::agent::AgentManager;
 
 #[test]
 fn test_agent_manager_initialization() {
@@ -74,7 +74,7 @@ fn test_agent_manager_capture_rate_control() {
 
 #[test]
 fn test_agent_manager_quality_control() {
-    use screenshare_lib::capture::QualityLevel;
+    use ichun_lib::capture::QualityLevel;
     
     // 测试画质级别控制
     let agent_id = "quality-test-agent".to_string();

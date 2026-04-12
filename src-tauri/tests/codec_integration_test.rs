@@ -1,6 +1,6 @@
 // H.264 编码器集成测试
 
-use screenshare_lib::codec::{EncoderConfig, H264Encoder, VideoEncoder};
+use ichun_lib::codec::{EncoderConfig, H264Encoder, VideoEncoder};
 
 #[test]
 fn test_h264_encoder_encode_frame() {

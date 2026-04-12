@@ -13,13 +13,13 @@ CONTROLLER_LOG="$LOG_DIR/controller.log"
 AGENT_LOG="$LOG_DIR/agent.log"
 
 echo "========================================"
-echo "  ScreenShare 双窗口测试"
+echo "  ichun 双窗口测试"
 echo "  日志目录: $LOG_DIR"
 echo "========================================"
 echo ""
 echo "将启动两个窗口："
-echo "  [主控端] 标题: ScreenShare          端口: 5173"
-echo "  [被控端] 标题: ScreenShare - 被控端  端口: 5174"
+echo "  [主控端] 标题: ichun          端口: 5173"
+echo "  [被控端] 标题: ichun - 被控端  端口: 5174"
 echo ""
 echo "测试步骤："
 echo "  1. 主控端窗口 → 点击【主控端】→ 点击【启动服务器】"
@@ -30,7 +30,7 @@ read -p "按 Enter 开始..."
 
 echo ""
 echo "[$(date +%H:%M:%S)] 启动主控端..."
-RUST_LOG=screenshare=debug,info npm run tauri:dev:controller > "$CONTROLLER_LOG" 2>&1 &
+RUST_LOG=ichun=debug,info npm run tauri:dev:controller > "$CONTROLLER_LOG" 2>&1 &
 CTRL_PID=$!
 echo "主控端 PID=$CTRL_PID  日志: $CONTROLLER_LOG"
 
@@ -38,7 +38,7 @@ echo "主控端 PID=$CTRL_PID  日志: $CONTROLLER_LOG"
 sleep 5
 
 echo "[$(date +%H:%M:%S)] 启动被控端..."
-RUST_LOG=screenshare=debug,info npm run tauri:dev:agent > "$AGENT_LOG" 2>&1 &
+RUST_LOG=ichun=debug,info npm run tauri:dev:agent > "$AGENT_LOG" 2>&1 &
 AGENT_PID=$!
 echo "被控端 PID=$AGENT_PID  日志: $AGENT_LOG"
 
@@ -70,7 +70,7 @@ echo ""
 echo "停止所有进程..."
 kill $CTRL_PID $AGENT_PID 2>/dev/null
 # 同时杀掉子进程（Vite + Rust binary）
-pkill -f "screenshare" 2>/dev/null || true
+pkill -f "ichun" 2>/dev/null || true
 pkill -f "vite" 2>/dev/null || true
 
 echo "日志已保存到: $LOG_DIR"

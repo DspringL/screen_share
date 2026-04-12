@@ -1,4 +1,4 @@
-# ScreenShare - 跨平台屏幕共享系统
+# iChun - 跨平台屏幕共享系统
 
 > 基于 Tauri 2.0 + React + Rust 构建的高性能跨平台屏幕共享应用，支持主控端和被控端双模式运行。
 
@@ -32,22 +32,22 @@
 
 ### macOS
 
-1. 从 [Releases](https://github.com/your-org/screenshare/releases) 下载对应架构的 `.dmg` 文件：
-   - Intel Mac：`ScreenShare_x.x.x_x64.dmg`
-   - Apple Silicon Mac：`ScreenShare_x.x.x_aarch64.dmg`
+1. 从 [Releases](https://github.com/your-org/ichun/releases) 下载对应架构的 `.dmg` 文件：
+   - Intel Mac：`ichun.x.x_x64.dmg`
+   - Apple Silicon Mac：`ichun.x.x_aarch64.dmg`
 
-2. 打开 `.dmg` 文件，将 `ScreenShare.app` 拖入 `Applications` 文件夹
+2. 打开 `.dmg` 文件，将 `ichun.app` 拖入 `Applications` 文件夹
 
 3. 首次启动时，如果提示"无法验证开发者"，请前往：
    **系统设置 → 隐私与安全性 → 安全性** → 点击"仍要打开"
 
 4. 被控端首次运行时，系统会请求"屏幕录制"权限，请在弹窗中点击"好"，然后前往：
-   **系统设置 → 隐私与安全性 → 屏幕录制** → 开启 ScreenShare 的权限
+   **系统设置 → 隐私与安全性 → 屏幕录制** → 开启 ichun 的权限
 
 ### Windows
 
-1. 从 [Releases](https://github.com/your-org/screenshare/releases) 下载 `.msi` 安装包：
-   - `ScreenShare_x.x.x_x64_en-US.msi`
+1. 从 [Releases](https://github.com/your-org/ichun/releases) 下载 `.msi` 安装包：
+   - `ichun.x.x_x64_en-US.msi`
 
 2. 双击运行安装包，按照向导完成安装
 
@@ -90,8 +90,8 @@ brew install nvm
 nvm install 18
 
 # 克隆项目
-git clone https://github.com/your-org/screenshare.git
-cd screenshare
+git clone https://github.com/your-org/ichun.git
+cd ichun
 
 # 安装前端依赖
 npm install
@@ -113,8 +113,8 @@ npm run tauri:dev
 # 下载地址：https://nodejs.org/
 
 # 克隆项目
-git clone https://github.com/your-org/screenshare.git
-cd screenshare
+git clone https://github.com/your-org/ichun.git
+cd ichun
 
 # 安装前端依赖
 npm install
@@ -144,7 +144,7 @@ npm run build:windows
 ## 项目结构
 
 ```
-screenshare/
+ichun/
 ├── src/                          # 前端代码（React + TypeScript）
 │   ├── components/
 │   │   ├── agent/               # 被控端组件

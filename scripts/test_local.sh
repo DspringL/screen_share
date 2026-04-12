@@ -23,7 +23,7 @@ AGENT_LOG="$LOG_DIR/agent.log"
 TEST_LOG="$LOG_DIR/test_summary.log"
 
 echo -e "${BLUE}========================================${NC}"
-echo -e "${BLUE}  ScreenShare 本地功能测试${NC}"
+echo -e "${BLUE}  ichun 本地功能测试${NC}"
 echo -e "${BLUE}  日志目录: $LOG_DIR${NC}"
 echo -e "${BLUE}========================================${NC}"
 echo ""
@@ -34,9 +34,9 @@ echo "系统信息: $(uname -a)" | tee -a "$TEST_LOG"
 echo "" | tee -a "$TEST_LOG"
 
 # 检查构建产物
-CLI_BIN="src-tauri/target/debug/screenshare-agent-cli"
+CLI_BIN="src-tauri/target/debug/ichun-agent-cli"
 if [ ! -f "$CLI_BIN" ]; then
-    echo -e "${RED}错误: CLI 工具未构建，请先运行: cargo build --bin screenshare-agent-cli${NC}"
+    echo -e "${RED}错误: CLI 工具未构建，请先运行: cargo build --bin ichun-agent-cli${NC}"
     exit 1
 fi
 
@@ -71,7 +71,7 @@ echo ""
 echo -e "${GREEN}[$(date +%H:%M:%S)] 启动主控端 GUI...${NC}"
 
 # 启动主控端（在新终端窗口）
-RUST_LOG=screenshare=debug,info npm run tauri:dev > "$CONTROLLER_LOG" 2>&1 &
+RUST_LOG=ichun=debug,info npm run tauri:dev > "$CONTROLLER_LOG" 2>&1 &
 CONTROLLER_PID=$!
 echo "主控端 PID: $CONTROLLER_PID" | tee -a "$TEST_LOG"
 echo "主控端日志: $CONTROLLER_LOG" | tee -a "$TEST_LOG"
@@ -97,7 +97,7 @@ echo ""
 echo -e "${GREEN}[$(date +%H:%M:%S)] 启动被控端 CLI...${NC}"
 
 # 启动被控端 CLI（详细日志模式）
-RUST_LOG=screenshare=debug,info "$CLI_BIN" \
+RUST_LOG=ichun=debug,info "$CLI_BIN" \
     --address 127.0.0.1:8888 \
     --verbose \
     > "$AGENT_LOG" 2>&1 &

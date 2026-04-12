@@ -3,7 +3,7 @@
 # 项目设置验证脚本
 
 echo "========================================="
-echo "ScreenShare 项目设置验证"
+echo "iChun 项目设置验证"
 echo "========================================="
 echo ""
 
@@ -105,19 +105,19 @@ else
     echo -e "${YELLOW}!${NC} 前端未构建，运行: npm run build"
 fi
 
-if [ -f "src-tauri/target/debug/screenshare-agent-cli" ]; then
+if [ -f "src-tauri/target/debug/ichun-agent-cli" ]; then
     echo -e "${GREEN}✓${NC} CLI 工具已构建"
 else
-    echo -e "${YELLOW}!${NC} CLI 工具未构建，运行: cargo build --bin screenshare-agent-cli"
+    echo -e "${YELLOW}!${NC} CLI 工具未构建，运行: cargo build --bin ichun-agent-cli"
 fi
 echo ""
 
 # 7. 测试 CLI 工具
 echo "7. 测试 CLI 工具"
 echo "-------------------"
-if [ -f "src-tauri/target/debug/screenshare-agent-cli" ]; then
+if [ -f "src-tauri/target/debug/ichun-agent-cli" ]; then
     echo "运行 CLI 工具 --version:"
-    ./src-tauri/target/debug/screenshare-agent-cli --version
+    ./src-tauri/target/debug/ichun-agent-cli --version
 else
     echo -e "${YELLOW}!${NC} CLI 工具未构建，跳过测试"
 fi

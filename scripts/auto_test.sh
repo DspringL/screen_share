@@ -19,18 +19,18 @@ AGENT_LOG="$LOG_DIR/agent.log"
 REPORT="$LOG_DIR/report.md"
 
 echo -e "${BLUE}================================================${NC}"
-echo -e "${BLUE}  ScreenShare 自动测试${NC}"
+echo -e "${BLUE}  iChun 自动测试${NC}"
 echo -e "${BLUE}  日志目录: $LOG_DIR${NC}"
 echo -e "${BLUE}================================================${NC}"
 echo ""
 
 # 检查构建产物
-if [ ! -f "src-tauri/target/debug/screenshare" ]; then
+if [ ! -f "src-tauri/target/debug/ichun" ]; then
     echo -e "${YELLOW}首次运行，需要编译（约 1-2 分钟）...${NC}"
 fi
 
 # 清理旧进程
-pkill -f "screenshare" 2>/dev/null || true
+pkill -f "ichun" 2>/dev/null || true
 pkill -f "vite" 2>/dev/null || true
 sleep 1
 
@@ -44,7 +44,7 @@ for port in 5173 5174 8888; do
 done
 
 echo -e "${GREEN}[$(date +%H:%M:%S)] 启动主控端（自动模式）...${NC}"
-RUST_LOG=screenshare=debug,info npm run tauri:dev:controller > "$CTRL_LOG" 2>&1 &
+RUST_LOG=ichun=debug,info npm run tauri:dev:controller > "$CTRL_LOG" 2>&1 &
 CTRL_PID=$!
 
 echo -e "${GREEN}[$(date +%H:%M:%S)] 等待主控端启动（10秒）...${NC}"
@@ -67,7 +67,7 @@ else
 fi
 
 echo -e "${GREEN}[$(date +%H:%M:%S)] 启动被控端（自动连接模式）...${NC}"
-RUST_LOG=screenshare=debug,info npm run tauri:dev:agent > "$AGENT_LOG" 2>&1 &
+RUST_LOG=ichun=debug,info npm run tauri:dev:agent > "$AGENT_LOG" 2>&1 &
 AGENT_PID=$!
 
 echo -e "${GREEN}[$(date +%H:%M:%S)] 等待被控端连接（10秒）...${NC}"
@@ -217,6 +217,6 @@ read -r
 
 echo "停止所有进程..."
 kill $CTRL_PID $AGENT_PID 2>/dev/null || true
-pkill -f "screenshare" 2>/dev/null || true
+pkill -f "ichun" 2>/dev/null || true
 pkill -f "vite" 2>/dev/null || true
 echo -e "${GREEN}完成。日志保存在: $LOG_DIR${NC}"

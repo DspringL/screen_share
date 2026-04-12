@@ -28,12 +28,12 @@ fn main() {
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "dail=debug,info".into()),
+                .unwrap_or_else(|_| "ichun=debug,info".into()),
         )
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    tracing::info!("Starting DaiL application");
+    tracing::info!("Starting iChun application");
 
     // 生成唯一的 Agent ID（基于主机名和时间戳）
     let agent_id = generate_agent_id();

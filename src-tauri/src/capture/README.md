@@ -74,8 +74,8 @@ pub struct CaptureManager {
 
 **使用示例**:
 ```rust
-use screenshare_lib::capture::macos::MacOSCapturer;
-use screenshare_lib::capture::ScreenCapturer;
+use ichun_lib::capture::macos::MacOSCapturer;
+use ichun_lib::capture::ScreenCapturer;
 
 // 创建捕获器（默认主显示器）
 let mut capturer = MacOSCapturer::new()?;
@@ -103,8 +103,8 @@ let frame = capturer.capture_frame()?;
 
 **使用示例**:
 ```rust
-use screenshare_lib::capture::windows::WindowsCapturer;
-use screenshare_lib::capture::ScreenCapturer;
+use ichun_lib::capture::windows::WindowsCapturer;
+use ichun_lib::capture::ScreenCapturer;
 
 // 创建捕获器（默认主显示器）
 let mut capturer = WindowsCapturer::new()?;
@@ -132,8 +132,8 @@ let frame = capturer.capture_frame()?;
 
 **使用示例**:
 ```rust
-use screenshare_lib::capture::linux::LinuxScreenCapturer;
-use screenshare_lib::capture::ScreenCapturer;
+use ichun_lib::capture::linux::LinuxScreenCapturer;
+use ichun_lib::capture::ScreenCapturer;
 
 // 创建捕获器（自动检测显示服务器）
 let mut capturer = LinuxScreenCapturer::new()?;
@@ -151,7 +151,7 @@ let frame = capturer.capture_frame()?;
 推荐使用 `CaptureManager` 来管理屏幕捕获：
 
 ```rust
-use screenshare_lib::capture::{CaptureManager, QualityLevel};
+use ichun_lib::capture::{CaptureManager, QualityLevel};
 
 // 创建管理器（自动选择平台实现）
 let mut manager = CaptureManager::new()?;

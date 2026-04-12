@@ -79,7 +79,7 @@ impl SessionManager {
         let config_dir = dirs::config_dir()
             .context("Failed to get config directory")?;
         
-        let app_dir = config_dir.join("dail");
+        let app_dir = config_dir.join("ichun");
         std::fs::create_dir_all(&app_dir)
             .context("Failed to create app config directory")?;
         

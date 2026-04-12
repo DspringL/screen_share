@@ -1,21 +1,21 @@
 [package]
-name = "dail"
+name = "ichun"
 version = "1.0.0"
 description = "一站有一站的精彩"
 authors = ["种庄稼的伯伯"]
 edition = "2021"
-default-run = "dail"
+default-run = "ichun"
 
 [lib]
-name = "dail_lib"
+name = "ichun_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "dail"
+name = "ichun"
 path = "src/main.rs"
 
 [[bin]]
-name = "dail-agent-cli"
+name = "ichun-agent-cli"
 path = "src/cli.rs"
 
 [build-dependencies]

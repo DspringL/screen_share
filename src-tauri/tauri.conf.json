@@ -1,7 +1,7 @@
 {
-  "productName": "DaiL",
+  "productName": "iChun",
   "version": "1.0.0",
-  "identifier": "com.dail.app",
+  "identifier": "com.ichun.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:5173",

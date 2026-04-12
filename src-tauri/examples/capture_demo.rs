@@ -7,7 +7,7 @@
 //! cargo run --example capture_demo
 //! ```
 
-use screenshare_lib::capture::{CaptureManager, QualityLevel};
+use ichun_lib::capture::{CaptureManager, QualityLevel};
 use std::time::Duration;
 use tokio::time::sleep;
 

@@ -3,7 +3,7 @@
 ## 项目结构
 
 ```
-screenshare/
+ichun/
 ├── .kiro/                          # Kiro 规范文件
 │   └── specs/
 │       └── screen-sharing-system/
@@ -134,16 +134,16 @@ npm run build:linux
 
 ```bash
 # 构建 CLI 工具
-cargo build --manifest-path src-tauri/Cargo.toml --bin screenshare-agent-cli
+cargo build --manifest-path src-tauri/Cargo.toml --bin jichun-agent-cli
 
 # 运行 CLI 工具
-./src-tauri/target/debug/screenshare-agent-cli --help
+./src-tauri/target/debug/ichun-agent-cli --help
 
 # 生成配置文件
-./src-tauri/target/debug/screenshare-agent-cli generate-config > agent.toml
+./src-tauri/target/debug/ichun-agent-cli generate-config > agent.toml
 
 # 使用配置文件连接
-./src-tauri/target/debug/screenshare-agent-cli --config agent.toml
+./src-tauri/target/debug/ichun-agent-cli --config agent.toml
 ```
 
 ### 代码检查和格式化

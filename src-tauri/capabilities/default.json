@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "ScreenShare 默认权限",
+  "description": "iChun 默认权限",
   "windows": ["main"],
   "permissions": [
     "core:default",

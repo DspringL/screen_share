@@ -1,14 +1,13 @@
 [Unit]
-Description=ScreenShare Agent Service
-Documentation=https://github.com/screenshare/screenshare
+Description=iChun Agent Service
 After=network.target
 
 [Service]
 Type=simple
-User=screenshare
-Group=screenshare
-WorkingDirectory=/opt/screenshare
-ExecStart=/usr/bin/screenshare-agent-cli --config /etc/screenshare/agent.toml
+User=ichun
+Group=ichun
+WorkingDirectory=/opt/ichun
+ExecStart=/usr/bin/ichun-agent-cli --config /etc/ichun/agent.toml
 Restart=on-failure
 RestartSec=10
 StandardOutput=journal
@@ -19,7 +18,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/log/screenshare
+ReadWritePaths=/var/log/ichun
 
 [Install]
 WantedBy=multi-user.target

@@ -66,7 +66,7 @@ export function DebugBar({ role, showMockCapture = false }: DebugBarProps) {
   const exportLogs = useCallback(async () => {
     try {
       const header = [
-        `# ScreenShare 调试日志`,
+        `# iChun 调试日志`,
         `# 角色: ${roleLabel}`,
         `# 导出时间: ${new Date().toLocaleString('zh-CN')}`,
         `# 日志条数: ${logsArrayRef.current.length}`,

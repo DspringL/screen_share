@@ -1,7 +1,7 @@
 {
-  "productName": "ScreenShare-Agent",
+  "productName": "ichun-Agent",
   "version": "1.0.0",
-  "identifier": "com.screenshare.agent",
+  "identifier": "com.ichun.agent",
   "build": {
     "beforeDevCommand": "npm run dev:agent-vite",
     "devUrl": "http://localhost:5174",
@@ -25,7 +25,7 @@
   "app": {
     "windows": [
       {
-        "title": "ScreenShare - 被控端",
+        "title": "iChun - 分享端",
         "width": 600,
         "height": 700,
         "minWidth": 500,

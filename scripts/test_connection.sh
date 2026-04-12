@@ -4,13 +4,13 @@
 
 set -e
 
-CLI="./src-tauri/target/debug/screenshare-agent-cli"
+CLI="./src-tauri/target/debug/ichun-agent-cli"
 PORT=18888  # 使用非默认端口避免冲突
-LOG_DIR="/tmp/screenshare_test"
+LOG_DIR="/tmp/ichun_test"
 
 mkdir -p "$LOG_DIR"
 
-echo "=== ScreenShare 连接测试 ==="
+echo "=== ichun 连接测试 ==="
 echo "端口: $PORT"
 echo "日志目录: $LOG_DIR"
 echo ""
@@ -18,12 +18,12 @@ echo ""
 # 检查 CLI 是否存在
 if [ ! -f "$CLI" ]; then
     echo "[ERROR] CLI 工具不存在，请先编译："
-    echo "  cargo build --manifest-path src-tauri/Cargo.toml --bin screenshare-agent-cli"
+    echo "  cargo build --manifest-path src-tauri/Cargo.toml --bin ichun-agent-cli"
     exit 1
 fi
 
 # 清理旧进程
-pkill -f "screenshare-agent-cli" 2>/dev/null || true
+pkill -f "ichun-agent-cli" 2>/dev/null || true
 
 echo "[1/3] 启动被控端 CLI（连接到 127.0.0.1:$PORT）..."
 RUST_LOG=info "$CLI" --address "127.0.0.1:$PORT" > "$LOG_DIR/agent.log" 2>&1 &

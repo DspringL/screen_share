@@ -18,8 +18,8 @@ use std::path::PathBuf;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 #[derive(Parser)]
-#[command(name = "dail-agent-cli")]
-#[command(about = "DaiL 分享端 CLI 模式", long_about = None)]
+#[command(name = "ichun-agent-cli")]
+#[command(about = "iChun 分享端 CLI 模式", long_about = None)]
 #[command(version)]
 struct Cli {
     #[command(subcommand)]
@@ -82,12 +82,12 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| format!("dail={},info", log_level).into()),
+                .unwrap_or_else(|_| format!("ichun={},info", log_level).into()),
         )
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    tracing::info!("Starting DaiL Agent CLI v{}", env!("CARGO_PKG_VERSION"));
+    tracing::info!("Starting iChun Agent CLI v{}", env!("CARGO_PKG_VERSION"));
 
     match cli.command {
         Some(Commands::Connect { address, password }) => {
@@ -192,7 +192,7 @@ fn now() -> String {
 }
 
 fn generate_sample_config() -> String {
-    r#"# ScreenShare Agent CLI 配置文件
+    r#"# iChun Agent CLI 配置文件
 
 # 主控端地址
 controller_address = "192.168.1.10:8888"

@@ -51,7 +51,7 @@ AgentManager
 ### 基本使用
 
 ```rust
-use screenshare_lib::agent::AgentManager;
+use ichun_lib::agent::AgentManager;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -82,8 +82,8 @@ async fn main() -> anyhow::Result<()> {
 ### 调整捕获参数
 
 ```rust
-use screenshare_lib::agent::AgentManager;
-use screenshare_lib::capture::QualityLevel;
+use ichun_lib::agent::AgentManager;
+use ichun_lib::capture::QualityLevel;
 
 let mut manager = AgentManager::new("agent-001".to_string())?;
 

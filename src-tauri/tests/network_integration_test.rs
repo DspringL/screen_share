@@ -1,7 +1,7 @@
 // WebSocket 传输层集成测试
 
-use screenshare_lib::network::protocol::{Message, QualityLevel};
-use screenshare_lib::network::{NetworkClient, NetworkServer};
+use ichun_lib::network::protocol::{Message, QualityLevel};
+use ichun_lib::network::{NetworkClient, NetworkServer};
 use std::time::Duration;
 use tokio::time::sleep;
 

@@ -309,7 +309,7 @@ mod tests {
 /// # 示例
 /// 
 /// ```rust
-/// use screenshare_lib::error::ErrorRecovery;
+/// use ichun_lib::error::ErrorRecovery;
 /// 
 /// #[tokio::main]
 /// async fn main() {

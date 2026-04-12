@@ -138,7 +138,7 @@ src-tauri/src/
 
 **功能完整的 CLI 工具**：
 
-- ✅ 独立二进制：`screenshare-agent-cli`
+- ✅ 独立二进制：`ichun-agent-cli`
 - ✅ 命令行参数解析（使用 clap）
 - ✅ 子命令支持：
   - `connect` - 连接到主控端
@@ -163,7 +163,7 @@ src-tauri/src/
 - ✅ `src-tauri/config/agent.toml.example` - CLI 配置示例
 
 **Linux 支持**：
-- ✅ `src-tauri/systemd/screenshare-agent.service` - systemd 服务文件
+- ✅ `src-tauri/systemd/ichun-agent.service` - systemd 服务文件
 
 **验证工具**：
 - ✅ `verify-setup.sh` - 项目设置验证脚本
@@ -200,7 +200,7 @@ src-tauri/src/
    ✓ built in 644ms
 
 # CLI 工具构建
-✅ cargo build --bin screenshare-agent-cli
+✅ cargo build --bin ichun-agent-cli
    Finished `dev` profile [unoptimized + debuginfo] target(s)
 ```
 
@@ -208,13 +208,13 @@ src-tauri/src/
 
 ```bash
 # CLI 工具测试
-✅ ./src-tauri/target/debug/screenshare-agent-cli --version
-   screenshare-agent-cli 1.0.0
+✅ ./src-tauri/target/debug/ichun-agent-cli --version
+   ichun-agent-cli 1.0.0
 
-✅ ./src-tauri/target/debug/screenshare-agent-cli --help
+✅ ./src-tauri/target/debug/ichun-agent-cli --help
    [显示完整帮助信息]
 
-✅ ./src-tauri/target/debug/screenshare-agent-cli generate-config
+✅ ./src-tauri/target/debug/ichun-agent-cli generate-config
    [生成示例配置文件]
 ```
 

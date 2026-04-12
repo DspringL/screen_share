@@ -1,6 +1,6 @@
 // ConnectionManager 集成测试
 
-use screenshare_lib::ConnectionManager;
+use ichun_lib::ConnectionManager;
 use tokio::time::{sleep, Duration};
 
 #[tokio::test]

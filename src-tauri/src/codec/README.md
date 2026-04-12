@@ -46,7 +46,7 @@ pub struct EncoderConfig {
 ### 创建编码器
 
 ```rust
-use screenshare_lib::codec::{EncoderConfig, H264Encoder, VideoEncoder};
+use ichun_lib::codec::{EncoderConfig, H264Encoder, VideoEncoder};
 
 // 使用默认配置
 let config = EncoderConfig::default();
@@ -96,7 +96,7 @@ let encoded_data = encoder.encode(&frame, width, height)?;
 ### 创建解码器
 
 ```rust
-use screenshare_lib::codec::{H264Decoder, VideoDecoder};
+use ichun_lib::codec::{H264Decoder, VideoDecoder};
 
 // 创建解码器
 let mut decoder = H264Decoder::new()?;

@@ -1,4 +1,4 @@
-# ScreenShare 用户手册
+# iChun 用户手册
 
 ## 目录
 
@@ -12,7 +12,7 @@
 
 ## 简介
 
-ScreenShare 是一款跨平台屏幕共享工具，支持 macOS 和 Windows 系统。系统由两个角色组成：
+iChun 是一款跨平台屏幕共享工具，支持 macOS 和 Windows 系统。系统由两个角色组成：
 
 - **主控端（Controller）**：接收并显示被控端的屏幕画面，可同时监控多台设备
 - **被控端（Agent）**：捕获本地屏幕并将画面实时传输给主控端
@@ -28,7 +28,7 @@ ScreenShare 是一款跨平台屏幕共享工具，支持 macOS 和 Windows 系�
 
 ### 启动主控端
 
-1. 打开 ScreenShare 应用
+1. 打开 iChun 应用
 2. 在欢迎界面点击 **"主控端模式"**
 3. 点击 **"启动服务器"** 按钮
 
@@ -98,7 +98,7 @@ ScreenShare 是一款跨平台屏幕共享工具，支持 macOS 和 Windows 系�
 
 ### 启动被控端
 
-1. 打开 ScreenShare 应用
+1. 打开 iChun 应用
 2. 在欢迎界面点击 **"被控端模式"**
 
 ### 连接到主控端
@@ -141,14 +141,14 @@ ScreenShare 是一款跨平台屏幕共享工具，支持 macOS 和 Windows 系�
 **授权步骤**：
 1. 打开 **系统设置**（macOS 13+）或 **系统偏好设置**（macOS 12）
 2. 进入 **隐私与安全性 → 屏幕录制**
-3. 找到 **ScreenShare** 并开启权限开关
-4. 重启 ScreenShare 应用
+3. 找到 **iChun** 并开启权限开关
+4. 重启 iChun 应用
 
 ---
 
 ## 配置文件说明
 
-ScreenShare 的配置文件自动保存在系统的应用数据目录中，无需手动编辑。以下说明仅供参考。
+iChun 的配置文件自动保存在系统的应用数据目录中，无需手动编辑。以下说明仅供参考。
 
 ### 主控端配置（controller_config.json）
 
@@ -198,8 +198,8 @@ ScreenShare 的配置文件自动保存在系统的应用数据目录中，无�
 
 | 平台 | 路径 |
 |------|------|
-| macOS | `~/Library/Application Support/com.screenshare.app/` |
-| Windows | `%APPDATA%\com.screenshare.app\` |
+| macOS | `~/Library/Application Support/com.ichun.app/` |
+| Windows | `%APPDATA%\com.ichun.app\` |
 
 ---
 
@@ -243,11 +243,11 @@ A：画质切换命令发送后，被控端会在下一帧开始应用新的编�
 
 ### 权限问题
 
-**Q：macOS 提示"ScreenShare 已损坏，无法打开"**
+**Q：macOS 提示"iChun 已损坏，无法打开"**
 
 A：这是 macOS Gatekeeper 的安全提示。请在终端执行以下命令：
 ```bash
-xattr -cr /Applications/ScreenShare.app
+xattr -cr /Applications/ichun.app
 ```
 然后重新打开应用。
 

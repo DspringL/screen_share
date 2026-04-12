@@ -49,7 +49,7 @@ impl AliasManager {
     fn default_storage_path() -> Result<PathBuf> {
         let mut path = dirs::data_local_dir()
             .ok_or_else(|| anyhow::anyhow!("Failed to get local data directory"))?;
-        path.push("dail");
+        path.push("ichun");
         path.push("aliases.json");
         Ok(path)
     }

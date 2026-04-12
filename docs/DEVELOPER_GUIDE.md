@@ -1,4 +1,4 @@
-# ScreenShare 开发者文档
+# iChun 开发者文档
 
 ## 目录
 
@@ -16,7 +16,7 @@
 
 ### 整体架构
 
-ScreenShare 采用 Tauri 2.0 框架，前端使用 React + TypeScript，后端使用 Rust。整体分为四层：
+iChun 采用 Tauri 2.0 框架，前端使用 React + TypeScript，后端使用 Rust。整体分为四层：
 
 ```
 用户界面层（React）
@@ -83,8 +83,8 @@ rustup target add aarch64-apple-darwin
 rustup target add x86_64-apple-darwin
 
 # 克隆项目并安装依赖
-git clone https://github.com/your-org/screenshare.git
-cd screenshare
+git clone https://github.com/your-org/ichun.git
+cd ichun
 npm install
 
 # 启动开发模式
@@ -102,8 +102,8 @@ npm run tauri:dev
 # 3. 安装 Node.js：https://nodejs.org/
 
 # 4. 克隆项目并安装依赖
-git clone https://github.com/your-org/screenshare.git
-cd screenshare
+git clone https://github.com/your-org/ichun.git
+cd ichun
 npm install
 
 # 5. 启动开发模式
@@ -117,7 +117,7 @@ npm run tauri:dev
 RUST_LOG=debug npm run tauri:dev
 
 # 仅显示特定模块的日志
-RUST_LOG=screenshare::network=debug npm run tauri:dev
+RUST_LOG=ichun::network=debug npm run tauri:dev
 ```
 
 ---
@@ -316,7 +316,7 @@ npm run build:windows
 cargo test --manifest-path src-tauri/Cargo.toml
 
 # 运行特定模块测试
-cargo test --manifest-path src-tauri/Cargo.toml -p screenshare capture
+cargo test --manifest-path src-tauri/Cargo.toml -p ichun capture
 
 # 显示测试输出
 cargo test --manifest-path src-tauri/Cargo.toml -- --nocapture

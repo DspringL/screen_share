@@ -631,7 +631,7 @@ pub struct H264Decoder {
 #### CLI 模式设计
 
 1. **架构独立性**
-   - CLI 模式编译为独立二进制（`screenshare-agent-cli`）
+   - CLI 模式编译为独立二进制（`ichun-agent-cli`）
    - 不依赖 Tauri 或 WebView
    - 共享核心逻辑模块（capture、network、codec）
 
@@ -817,7 +817,7 @@ CLI 模式是被控端的无图形界面运行模式，专为服务器环境设�
 #### 架构特点
 
 1. **无 GUI 依赖**：完全独立于 Tauri 和 WebView，可在无图形环境运行
-2. **独立二进制**：编译为独立的命令行工具（`screenshare-agent-cli`）
+2. **独立二进制**：编译为独立的命令行工具（`ichun-agent-cli`）
 3. **配置驱动**：支持命令行参数和配置文件两种配置方式
 4. **信号处理**：优雅处理 SIGINT、SIGTERM 等系统信号
 5. **日志输出**：结构化日志输出到 stdout/stderr 或文件
@@ -860,7 +860,7 @@ CLI 模式是被控端的无图形界面运行模式，专为服务器环境设�
 
 ```bash
 # 基本用法
-screenshare-agent-cli --address <CONTROLLER_ADDRESS> [OPTIONS]
+ichun-agent-cli --address <CONTROLLER_ADDRESS> [OPTIONS]
 
 # 选项
 OPTIONS:
@@ -888,33 +888,33 @@ SUBCOMMANDS:
 
 ```bash
 # 1. 直接连接（使用命令行参数）
-screenshare-agent-cli --address 192.168.1.10:8888 --password mypass
+ichun-agent-cli --address 192.168.1.10:8888 --password mypass
 
 # 2. 使用配置文件
-screenshare-agent-cli --config /etc/screenshare/agent.toml
+ichun-agent-cli --config /etc/ichun/agent.toml
 
 # 3. 生成示例配置文件
-screenshare-agent-cli generate-config > agent.toml
+ichun-agent-cli generate-config > agent.toml
 
 # 4. 详细日志模式
-screenshare-agent-cli --address 192.168.1.10:8888 --verbose
+ichun-agent-cli --address 192.168.1.10:8888 --verbose
 
 # 5. JSON 输出模式（便于脚本解析）
-screenshare-agent-cli --address 192.168.1.10:8888 --json
+ichun-agent-cli --address 192.168.1.10:8888 --json
 
 # 6. 后台运行（使用 systemd 或 nohup）
-nohup screenshare-agent-cli --config /etc/screenshare/agent.toml \
-  --log-file /var/log/screenshare.log &
+nohup ichun-agent-cli --config /etc/ichun/agent.toml \
+  --log-file /var/log/ichun.log &
 
 # 7. 查看状态
-screenshare-agent-cli status --json
+ichun-agent-cli status --json
 ```
 
 #### CLI 输出格式
 
 **正常模式输出**：
 ```
-[2025-01-15 10:30:00] INFO: Starting ScreenShare Agent CLI v1.0.0
+[2025-01-15 10:30:00] INFO: Starting ichun Agent CLI v1.0.0
 [2025-01-15 10:30:00] INFO: Connecting to 192.168.1.10:8888...
 [2025-01-15 10:30:01] INFO: Connected successfully
 [2025-01-15 10:30:01] INFO: Screen capture started (1920x1080 @ 24fps)
@@ -984,7 +984,7 @@ impl SignalHandler {
 
 配置来源的优先级（从高到低）：
 1. 命令行参数
-2. 环境变量（`SCREENSHARE_*` 前缀）
+2. 环境变量（`ichun_*` 前缀）
 3. 配置文件
 4. 默认值
 
@@ -992,7 +992,7 @@ impl SignalHandler {
 ```bash
 # 配置文件中设置 quality_level = "Smooth"
 # 命令行参数覆盖为 Balanced
-screenshare-agent-cli --config agent.toml --quality balanced
+ichun-agent-cli --config agent.toml --quality balanced
 # 最终使用 Balanced
 ```
 
@@ -1001,16 +1001,16 @@ screenshare-agent-cli --config agent.toml --quality balanced
 为 Linux 系统提供 systemd 服务单元文件：
 
 ```ini
-# /etc/systemd/system/screenshare-agent.service
+# /etc/systemd/system/ichun-agent.service
 [Unit]
-Description=ScreenShare Agent Service
+Description=ichun Agent Service
 After=network.target
 
 [Service]
 Type=simple
-User=screenshare
-Group=screenshare
-ExecStart=/usr/bin/screenshare-agent-cli --config /etc/screenshare/agent.toml
+User=ichun
+Group=ichun
+ExecStart=/usr/bin/ichun-agent-cli --config /etc/ichun/agent.toml
 Restart=on-failure
 RestartSec=10
 StandardOutput=journal
@@ -1023,16 +1023,16 @@ WantedBy=multi-user.target
 使用方式：
 ```bash
 # 启动服务
-sudo systemctl start screenshare-agent
+sudo systemctl start ichun-agent
 
 # 开机自启
-sudo systemctl enable screenshare-agent
+sudo systemctl enable ichun-agent
 
 # 查看状态
-sudo systemctl status screenshare-agent
+sudo systemctl status ichun-agent
 
 # 查看日志
-sudo journalctl -u screenshare-agent -f
+sudo journalctl -u ichun-agent -f
 ```
 
 ### 网络连接建立流程
@@ -1229,13 +1229,13 @@ npm run build:windows
 npm run build:linux
 
 # CLI 模式构建
-cargo build --release --bin screenshare-agent-cli
+cargo build --release --bin ichun-agent-cli
 ```
 
 ### 项目结构
 
 ```
-screenshare/
+ichun/
 ├── src/                      # 前端代码（React + TypeScript）
 │   ├── components/
 │   ├── pages/
@@ -1268,14 +1268,14 @@ screenshare/
     "distDir": "../dist"
   },
   "package": {
-    "productName": "ScreenShare",
+    "productName": "ichun",
     "version": "1.0.0"
   },
   "tauri": {
     "bundle": {
       "active": true,
       "targets": ["dmg", "msi", "appimage", "deb"],
-      "identifier": "com.screenshare.app",
+      "identifier": "com.ichun.app",
       "icon": [
         "icons/32x32.png",
         "icons/128x128.png",
@@ -1300,16 +1300,16 @@ screenshare/
 
 ```toml
 [package]
-name = "screenshare"
+name = "ichun"
 version = "1.0.0"
 edition = "2021"
 
 [[bin]]
-name = "screenshare"
+name = "ichun"
 path = "src/main.rs"
 
 [[bin]]
-name = "screenshare-agent-cli"
+name = "ichun-agent-cli"
 path = "src/cli.rs"
 
 [dependencies]
@@ -1409,7 +1409,7 @@ jobs:
         run: npm run tauri build -- --target ${{ matrix.platform.target }}
       
       - name: Build CLI binary
-        run: cargo build --release --bin screenshare-agent-cli --target ${{ matrix.platform.target }}
+        run: cargo build --release --bin ichun-agent-cli --target ${{ matrix.platform.target }}
       
       - name: Upload artifacts
         uses: actions/upload-artifact@v3
@@ -1417,7 +1417,7 @@ jobs:
           name: ${{ matrix.platform.target }}
           path: |
             src-tauri/target/${{ matrix.platform.target }}/release/bundle/
-            src-tauri/target/${{ matrix.platform.target }}/release/screenshare-agent-cli*
+            src-tauri/target/${{ matrix.platform.target }}/release/ichun-agent-cli*
 ```
 
 ### Linux 平台构建详解
@@ -1448,25 +1448,25 @@ jobs:
 **1. AppImage（推荐）**
 - 优点：无需安装，跨发行版兼容
 - 适用：所有 Linux 发行版
-- 使用：`chmod +x ScreenShare.AppImage && ./ScreenShare.AppImage`
+- 使用：`chmod +x ichun.AppImage && ./ichun.AppImage`
 
 **2. DEB 包**
 - 适用：Debian、Ubuntu、Linux Mint 等
-- 安装：`sudo dpkg -i screenshare_1.0.0_amd64.deb`
+- 安装：`sudo dpkg -i ichun_1.0.0_amd64.deb`
 
 **3. RPM 包**
 - 适用：Fedora、CentOS、RHEL、openSUSE 等
-- 安装：`sudo rpm -i screenshare-1.0.0.x86_64.rpm`
+- 安装：`sudo rpm -i ichun-1.0.0.x86_64.rpm`
 
 #### Linux 平台特定配置
 
-**桌面入口文件**（`screenshare.desktop`）：
+**桌面入口文件**（`ichun.desktop`）：
 ```ini
 [Desktop Entry]
-Name=ScreenShare
+Name=ichun
 Comment=Screen sharing application
-Exec=/usr/bin/screenshare
-Icon=screenshare
+Exec=/usr/bin/ichun
+Icon=ichun
 Terminal=false
 Type=Application
 Categories=Network;RemoteAccess;
@@ -1477,10 +1477,10 @@ Categories=Network;RemoteAccess;
 - Wayland：需要通过 xdg-desktop-portal 请求屏幕捕获权限
 
 **CLI 模式安装路径**：
-- 二进制：`/usr/bin/screenshare-agent-cli`
-- 配置文件：`/etc/screenshare/agent.toml`
-- 日志文件：`/var/log/screenshare/`
-- systemd 服务：`/etc/systemd/system/screenshare-agent.service`
+- 二进制：`/usr/bin/ichun-agent-cli`
+- 配置文件：`/etc/ichun/agent.toml`
+- 日志文件：`/var/log/ichun/`
+- systemd 服务：`/etc/systemd/system/ichun-agent.service`
 
 ### 安装包分发
 
