@@ -54,6 +54,9 @@ hostname = "0.3"
 # base64 编码（帧数据传输）
 base64 = "0.22"
 
+# 本机 IP 地址获取
+local-ip-address = "0.6"
+
 # 测试依赖
 [dev-dependencies]
 tempfile = "3.8"

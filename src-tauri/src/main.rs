@@ -90,6 +90,7 @@ fn main() {
             commands::save_log_file,
             commands::toggle_devtools,
             commands::set_mock_capture,
+            commands::get_local_ip,
         ])
         .setup(|app| {
             // 开发模式下开启开发者工具

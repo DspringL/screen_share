@@ -713,3 +713,38 @@ pub async fn set_mock_capture(
     manager.set_mock_capture(mock);
     Ok(())
 }
+
+/// 获取本机第一张物理网卡的 IPv4 地址
+///
+/// 过滤规则：
+/// - 排除 loopback（127.x.x.x）
+/// - 排除虚拟网卡（名称含 vmnet/vbox/docker/br-/virbr/utun/awdl/llw/anpi）
+/// - 取第一个符合条件的 IPv4 地址
+#[tauri::command]
+pub fn get_local_ip() -> String {
+    use std::net::IpAddr;
+
+    // 虚拟/隧道网卡名称关键词（小写匹配）
+    let virtual_keywords = ["vmnet", "vbox", "docker", "br-", "virbr", "utun", "awdl", "llw", "anpi", "lo"];
+
+    if let Ok(interfaces) = local_ip_address::list_afinet_netifas() {
+        for (name, addr) in &interfaces {
+            let name_lower = name.to_lowercase();
+            // 跳过虚拟/隧道网卡
+            if virtual_keywords.iter().any(|kw| name_lower.contains(kw)) {
+                continue;
+            }
+            // 只取 IPv4，排除 loopback
+            if let IpAddr::V4(ipv4) = addr {
+                if !ipv4.is_loopback() {
+                    tracing::info!("本机 IP: {} (网卡: {})", ipv4, name);
+                    return ipv4.to_string();
+                }
+            }
+        }
+    }
+
+    // 降级：返回 127.0.0.1
+    tracing::warn!("未找到物理网卡 IP，降级使用 127.0.0.1");
+    "127.0.0.1".to_string()
+}

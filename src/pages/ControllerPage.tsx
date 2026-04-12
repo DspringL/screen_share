@@ -37,6 +37,8 @@ interface Settings {
 export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean }> = ({ onBack, autoStart }) => {
   const [serverRunning, setServerRunning] = useState(false);
   const [serverPort, setServerPort] = useState(8888);
+  const [localIp, setLocalIp] = useState<string>('');
+  const [copied, setCopied] = useState(false);
   const [streams, setStreams] = useState<VideoStream[]>([]);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [fullscreenAgent, setFullscreenAgent] = useState<string | null>(null);
@@ -75,6 +77,9 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
       setError(null);
       await invoke('start_server', { port: serverPort });
       setServerRunning(true);
+      // 获取本机 IP 供分享端使用
+      const ip = await invoke<string>('get_local_ip');
+      setLocalIp(ip);
       console.log('Server started on port', serverPort);
     } catch (err) {
       const errMsg = String(err);
@@ -432,6 +437,40 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
                     <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#10b981' }} />
                     <span style={{ color: '#10b981' }}>端口 {serverPort}</span>
                   </div>
+                  {/* 本机 IP + 一键复制 */}
+                  {localIp && (
+                    <button
+                      onClick={async () => {
+                        const addr = `${localIp}:${serverPort}`;
+                        await navigator.clipboard.writeText(addr);
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 2000);
+                      }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-all"
+                      style={{
+                        background: copied ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.06)',
+                        border: `1px solid ${copied ? 'rgba(16,185,129,0.4)' : 'rgba(255,255,255,0.12)'}`,
+                        color: copied ? '#10b981' : '#d1d5db',
+                      }}
+                      title="点击复制地址">
+                      {copied ? (
+                        <>
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                          已复制
+                        </>
+                      ) : (
+                        <>
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                          {localIp}:{serverPort}
+                        </>
+                      )}
+                    </button>
+                  )}
                   <button onClick={handleStopServer}
                     className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                     style={{ background: 'rgba(224,90,122,0.12)', border: '1px solid rgba(224,90,122,0.25)', color: '#e05a7a' }}>
