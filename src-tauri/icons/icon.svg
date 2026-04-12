@@ -1,22 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <!-- 米白色背景渐变 -->
+    <!-- 主背景：暖紫到深玫瑰渐变 -->
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f5f0eb"/>
-      <stop offset="100%" stop-color="#ede6dd"/>
+      <stop offset="0%" stop-color="#2d1b3d"/>
+      <stop offset="50%" stop-color="#4a1628"/>
+      <stop offset="100%" stop-color="#1a0d1e"/>
     </linearGradient>
 
-    <!-- 春字墨色渐变（从深到稍浅，模拟墨迹） -->
-    <linearGradient id="inkGrad" x1="20%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#2c1810"/>
-      <stop offset="100%" stop-color="#4a2e20"/>
+    <!-- 光晕渐变 -->
+    <radialGradient id="glow1" cx="35%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="#c0566a" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#c0566a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="70%" cy="75%" r="40%">
+      <stop offset="0%" stop-color="#7b3fa0" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#7b3fa0" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- 春字渐变：金粉到玫瑰白 -->
+    <linearGradient id="charGrad" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%" stop-color="#fde8d8"/>
+      <stop offset="40%" stop-color="#f5c0c8"/>
+      <stop offset="100%" stop-color="#e8a0b0"/>
     </linearGradient>
 
-    <!-- 点缀色：淡玫瑰红 -->
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#c0566a"/>
-      <stop offset="100%" stop-color="#a03050"/>
+    <!-- 花瓣渐变 -->
+    <linearGradient id="petal1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f9d0d8" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#e8a0b0" stop-opacity="0.5"/>
     </linearGradient>
+    <linearGradient id="petal2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0c0cc" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#d080a0" stop-opacity="0.3"/>
+    </linearGradient>
+
+    <!-- 春字发光 -->
+    <filter id="charGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- 花瓣柔化 -->
+    <filter id="petalBlur" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
 
     <!-- 圆角裁剪 -->
     <clipPath id="roundRect">
@@ -25,43 +55,91 @@
   </defs>
 
   <g clip-path="url(#roundRect)">
-    <!-- 米白背景 -->
+    <!-- 主背景 -->
     <rect width="512" height="512" fill="url(#bg)"/>
+    <!-- 光晕层 -->
+    <rect width="512" height="512" fill="url(#glow1)"/>
+    <rect width="512" height="512" fill="url(#glow2)"/>
 
-    <!-- 极淡的纹理圆（宣纸感） -->
-    <circle cx="256" cy="220" r="185" fill="none" stroke="#d4c8bc" stroke-width="1" opacity="0.6"/>
-    <circle cx="256" cy="220" r="155" fill="none" stroke="#d4c8bc" stroke-width="0.5" opacity="0.3"/>
+    <!-- 背景装饰圆环（极淡） -->
+    <circle cx="256" cy="256" r="210" fill="none" stroke="#c0566a" stroke-width="0.8" opacity="0.12"/>
+    <circle cx="256" cy="256" r="175" fill="none" stroke="#c0566a" stroke-width="0.5" opacity="0.08"/>
 
-    <!-- 春字主体（大，居中偏上） -->
+    <!-- 散落花瓣（背景层，模糊） -->
+    <!-- 花瓣1：左上 -->
+    <g filter="url(#petalBlur)" opacity="0.5">
+      <ellipse cx="95" cy="110" rx="22" ry="11" fill="url(#petal2)" transform="rotate(-30 95 110)"/>
+      <ellipse cx="115" cy="88" rx="20" ry="10" fill="url(#petal2)" transform="rotate(15 115 88)"/>
+      <ellipse cx="75" cy="88" rx="18" ry="9" fill="url(#petal2)" transform="rotate(-60 75 88)"/>
+      <ellipse cx="105" cy="68" rx="16" ry="8" fill="url(#petal2)" transform="rotate(45 105 68)"/>
+      <ellipse cx="85" cy="130" rx="14" ry="7" fill="url(#petal2)" transform="rotate(-15 85 130)"/>
+    </g>
+    <!-- 花瓣2：右下 -->
+    <g filter="url(#petalBlur)" opacity="0.45">
+      <ellipse cx="415" cy="400" rx="22" ry="11" fill="url(#petal2)" transform="rotate(20 415 400)"/>
+      <ellipse cx="440" cy="380" rx="20" ry="10" fill="url(#petal2)" transform="rotate(-25 440 380)"/>
+      <ellipse cx="395" cy="420" rx="18" ry="9" fill="url(#petal2)" transform="rotate(55 395 420)"/>
+      <ellipse cx="430" cy="420" rx="16" ry="8" fill="url(#petal2)" transform="rotate(-40 430 420)"/>
+      <ellipse cx="410" cy="445" rx="14" ry="7" fill="url(#petal2)" transform="rotate(10 410 445)"/>
+    </g>
+    <!-- 花瓣3：右上散落 -->
+    <g filter="url(#petalBlur)" opacity="0.35">
+      <ellipse cx="390" cy="95" rx="18" ry="9" fill="url(#petal1)" transform="rotate(35 390 95)"/>
+      <ellipse cx="420" cy="115" rx="16" ry="8" fill="url(#petal1)" transform="rotate(-20 420 115)"/>
+      <ellipse cx="405" cy="70" rx="14" ry="7" fill="url(#petal1)" transform="rotate(60 405 70)"/>
+    </g>
+    <!-- 花瓣4：左下 -->
+    <g filter="url(#petalBlur)" opacity="0.3">
+      <ellipse cx="100" cy="410" rx="18" ry="9" fill="url(#petal1)" transform="rotate(-45 100 410)"/>
+      <ellipse cx="75" cy="390" rx="16" ry="8" fill="url(#petal1)" transform="rotate(25 75 390)"/>
+      <ellipse cx="120" cy="435" rx="14" ry="7" fill="url(#petal1)" transform="rotate(-10 120 435)"/>
+    </g>
+
+    <!-- 前景清晰花瓣（靠近文字周围） -->
+    <g opacity="0.65">
+      <!-- 左侧 -->
+      <ellipse cx="148" cy="195" rx="18" ry="9" fill="url(#petal1)" transform="rotate(-40 148 195)"/>
+      <ellipse cx="130" cy="220" rx="16" ry="8" fill="url(#petal1)" transform="rotate(20 130 220)"/>
+      <!-- 右侧 -->
+      <ellipse cx="368" cy="185" rx="18" ry="9" fill="url(#petal1)" transform="rotate(35 368 185)"/>
+      <ellipse cx="385" cy="215" rx="16" ry="8" fill="url(#petal1)" transform="rotate(-15 385 215)"/>
+      <!-- 上方 -->
+      <ellipse cx="210" cy="118" rx="17" ry="8.5" fill="url(#petal1)" transform="rotate(-25 210 118)"/>
+      <ellipse cx="300" cy="112" rx="15" ry="7.5" fill="url(#petal1)" transform="rotate(40 300 112)"/>
+      <!-- 下方 -->
+      <ellipse cx="195" cy="370" rx="16" ry="8" fill="url(#petal1)" transform="rotate(15 195 370)"/>
+      <ellipse cx="318" cy="375" rx="15" ry="7.5" fill="url(#petal1)" transform="rotate(-30 318 375)"/>
+    </g>
+
+    <!-- 春字主体 -->
     <text
-      x="256" y="300"
-      font-family="'PingFang SC', 'Hiragino Mincho ProN', 'STSong', 'SimSun', serif"
-      font-size="220"
-      font-weight="400"
-      fill="url(#inkGrad)"
+      x="256" y="295"
+      font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
+      font-size="210"
+      font-weight="500"
+      fill="url(#charGrad)"
       text-anchor="middle"
       dominant-baseline="middle"
-      opacity="0.92">春</text>
+      filter="url(#charGlow)"
+      opacity="0.96">春</text>
 
-    <!-- 左侧短横线装饰 -->
-    <line x1="88" y1="390" x2="148" y2="390" stroke="url(#accentGrad)" stroke-width="2" opacity="0.7"/>
-
-    <!-- iChun 品牌文字 -->
+    <!-- iChun 文字 -->
     <text
-      x="256" y="392"
-      font-family="'SF Pro Text', 'Helvetica Neue', Arial, sans-serif"
-      font-size="30"
-      font-weight="300"
-      fill="url(#accentGrad)"
+      x="256" y="418"
+      font-family="'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
+      font-size="34"
+      font-weight="200"
+      fill="#f0c8d0"
       text-anchor="middle"
-      letter-spacing="4"
-      opacity="0.85">iChun</text>
+      letter-spacing="8"
+      opacity="0.75">iChun</text>
 
-    <!-- 右侧短横线装饰 -->
-    <line x1="364" y1="390" x2="424" y2="390" stroke="url(#accentGrad)" stroke-width="2" opacity="0.7"/>
+    <!-- 底部装饰点 -->
+    <circle cx="175" cy="418" r="2" fill="#c0566a" opacity="0.5"/>
+    <circle cx="337" cy="418" r="2" fill="#c0566a" opacity="0.5"/>
 
-    <!-- 底部极细边框 -->
+    <!-- 外边框 -->
     <rect width="512" height="512" rx="108" ry="108"
-      fill="none" stroke="#c0566a" stroke-width="1" opacity="0.15"/>
+      fill="none" stroke="#f0c0c8" stroke-width="1" opacity="0.1"/>
   </g>
 </svg>
