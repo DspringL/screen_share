@@ -184,6 +184,38 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
 cargo fmt --manifest-path src-tauri/Cargo.toml
 ```
 
+## 发布流程
+
+### 配置推送仓库
+
+将 GitHub 仓库追加为 origin 的推送地址（只推不拉）：
+
+```bash
+git remote set-url --add --push origin git@github.com:DspringL/screen_share.git
+```
+
+配置后 `git push origin` 会同时推送到 GitLab 和 GitHub，`git pull` 仍只从 GitLab 拉取。
+
+### 发布新版本
+
+打 tag 并推送，自动触发 GitHub Actions 构建所有平台二进制并发布到 Releases：
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+### 删除 tag
+
+```bash
+# 删除本地 tag
+git tag -d v1.0.0
+
+# 删除远程 tag
+git push origin :refs/tags/v1.0.0
+```
+
+
 ## 许可证
 
 [MIT License](LICENSE)
