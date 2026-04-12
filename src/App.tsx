@@ -7,18 +7,22 @@ const AUTO_MODE = import.meta.env.VITE_AUTO_MODE as string;
 const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
 const WINDOW_SIZES = {
-  home:       { width: 480,  height: 560,  minWidth: 400, minHeight: 400 },
-  controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600 },
-  agent:      { width: 760,  height: 600,  minWidth: 600, minHeight: 480 },
+  home:       { width: 400,  height: 400,  minWidth: 400, minHeight: 400, maxWidth: 400,  maxHeight: 400,  resizable: false },
+  controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600, maxWidth: 9999, maxHeight: 9999, resizable: true  },
+  agent:      { width: 760,  height: 600,  minWidth: 600, minHeight: 480, maxWidth: 9999, maxHeight: 9999, resizable: true  },
 };
 
 async function resizeWindow(mode: keyof typeof WINDOW_SIZES) {
   try {
     const win = getCurrentWindow();
     const s = WINDOW_SIZES[mode];
+    // 先解除限制才能调整尺寸
+    await win.setResizable(true);
+    await win.setMaxSize(new LogicalSize(s.maxWidth, s.maxHeight));
     await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
     await win.setSize(new LogicalSize(s.width, s.height));
     await win.center();
+    await win.setResizable(s.resizable);
   } catch (e) {
     console.warn('窗口调整失败:', e);
   }
