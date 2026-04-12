@@ -686,7 +686,7 @@ pub async fn save_log_file(content: String, role: Option<String>) -> Result<Stri
 
 /// 切换开发者工具（仅开发模式）
 #[tauri::command]
-pub fn toggle_devtools(app: AppHandle) {
+pub fn toggle_devtools(#[allow(unused_variables)] app: AppHandle) {
     #[cfg(debug_assertions)]
     {
         use tauri::Manager;
