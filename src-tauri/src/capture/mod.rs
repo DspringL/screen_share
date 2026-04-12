@@ -358,6 +358,10 @@ impl CaptureManager {
 
         tracing::info!("Capture loop started with interval {:?}", frame_interval);
 
+        // 每隔多少帧强制发送一次关键帧（约 5 秒）
+        let keyframe_interval = capture_rate as u64 * 5;
+        let mut frames_since_keyframe: u64 = 0;
+
         loop {
             tokio::select! {
                 _ = ticker.tick() => {
@@ -377,6 +381,9 @@ impl CaptureManager {
                         raw_frame.data.len()
                     );
 
+                    // 是否需要强制关键帧
+                    let force_keyframe = frames_since_keyframe == 0 || frames_since_keyframe >= keyframe_interval;
+
                     // 编码帧
                     let encoded_data = match encoder.encode(
                         &raw_frame.data,
@@ -392,18 +399,55 @@ impl CaptureManager {
 
                     let seq = sequence_number.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
 
+                    // 检测是否为关键帧
+                    let mut is_keyframe = encoder.is_keyframe(&encoded_data);
+
+                    // 如果需要强制关键帧但编码器没产生，重新编码
+                    if force_keyframe && !is_keyframe {
+                        tracing::debug!("Forcing keyframe at seq #{}", seq);
+                        // 通过重置编码器配置触发关键帧
+                        let config = encoder.get_config();
+                        encoder.set_config(config);
+                        if let Ok(retry_data) = encoder.encode(&raw_frame.data, raw_frame.width, raw_frame.height) {
+                            let retry_is_keyframe = encoder.is_keyframe(&retry_data);
+                            if retry_is_keyframe {
+                                is_keyframe = true;
+                                let encoded_frame = EncodedFrame {
+                                    data: retry_data,
+                                    timestamp: raw_frame.timestamp,
+                                    is_keyframe: true,
+                                };
+                                frames_since_keyframe = 1;
+                                tracing::debug!("Forced keyframe encoded at seq #{}", seq);
+                                if frame_tx.send(encoded_frame).await.is_err() {
+                                    tracing::warn!("Frame receiver dropped, stopping capture loop");
+                                    break;
+                                }
+                                continue;
+                            }
+                        }
+                    }
+
+                    if is_keyframe {
+                        frames_since_keyframe = 1;
+                        tracing::debug!("Keyframe encoded at seq #{}", seq);
+                    } else {
+                        frames_since_keyframe += 1;
+                    }
+
                     tracing::trace!(
-                        "Encoded frame #{}: {} bytes (compression ratio: {:.2}x)",
+                        "Encoded frame #{}: {} bytes (compression ratio: {:.2}x), keyframe={}",
                         seq,
                         encoded_data.len(),
-                        raw_frame.data.len() as f32 / encoded_data.len() as f32
+                        raw_frame.data.len() as f32 / encoded_data.len() as f32,
+                        is_keyframe
                     );
 
                     // 创建编码帧
                     let encoded_frame = EncodedFrame {
                         data: encoded_data,
                         timestamp: raw_frame.timestamp,
-                        is_keyframe: false, // TODO: 从编码器获取关键帧信息
+                        is_keyframe,
                     };
 
                     // 发送编码帧
@@ -470,10 +514,12 @@ impl CaptureManager {
             raw_frame.data.len() as f32 / encoded_data.len() as f32
         );
 
+        let is_keyframe = encoder.is_keyframe(&encoded_data);
+
         Ok(EncodedFrame {
             data: encoded_data,
             timestamp: raw_frame.timestamp,
-            is_keyframe: false, // TODO: 从编码器获取关键帧信息
+            is_keyframe,
         })
     }
 

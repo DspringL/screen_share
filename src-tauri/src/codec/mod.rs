@@ -1,5 +1,8 @@
 // 视频编解码模块
 
+#[cfg(test)]
+pub mod property_tests;
+
 use anyhow::{Context, Result};
 use openh264::encoder::{Encoder, EncoderConfig as OpenH264Config};
 use openh264::formats::{YUVBuffer, YUVSource};
@@ -32,7 +35,9 @@ pub struct DecoderConfig {
 /// 视频编码器 trait
 pub trait VideoEncoder: Send {
     fn encode(&mut self, frame: &[u8], width: u32, height: u32) -> Result<Vec<u8>>;
+    fn is_keyframe(&self, encoded_data: &[u8]) -> bool;
     fn set_config(&mut self, config: EncoderConfig);
+    fn get_config(&self) -> EncoderConfig;
 }
 
 /// 视频解码器 trait
@@ -143,17 +148,7 @@ impl H264Encoder {
 }
 
 impl VideoEncoder for H264Encoder {
-    /// 编码一帧 RGBA 图像
-    ///
-    /// # 参数
-    /// - `frame`: RGBA 格式的图像数据
-    /// - `width`: 图像宽度
-    /// - `height`: 图像高度
-    ///
-    /// # 返回
-    /// H.264 编码后的数据
     fn encode(&mut self, frame: &[u8], width: u32, height: u32) -> Result<Vec<u8>> {
-        // 验证输入数据大小
         let expected_size = (width * height * 4) as usize;
         if frame.len() != expected_size {
             anyhow::bail!(
@@ -163,7 +158,6 @@ impl VideoEncoder for H264Encoder {
             );
         }
 
-        // 如果需要缩放，先进行缩放
         let (rgba_data, actual_width, actual_height) =
             if width != self.width || height != self.height {
                 let scaled = Self::scale_rgba(frame, width, height, self.width, self.height);
@@ -172,19 +166,14 @@ impl VideoEncoder for H264Encoder {
                 (frame.to_vec(), width, height)
             };
 
-        // 转换 RGBA 到 RGB
         let rgb_data = Self::rgba_to_rgb(&rgba_data, actual_width, actual_height);
-
-        // 使用 YUVBuffer 进行 RGB 到 YUV 的转换
         self.yuv_buffer.read_rgb(&rgb_data);
 
-        // 编码
         let bitstream = self
             .encoder
             .encode(&self.yuv_buffer)
             .context("Failed to encode frame")?;
 
-        // 提取编码后的数据
         let mut encoded_data = Vec::new();
         for i in 0..bitstream.num_layers() {
             if let Some(layer) = bitstream.layer(i) {
@@ -197,16 +186,41 @@ impl VideoEncoder for H264Encoder {
         }
 
         tracing::trace!("Encoded frame: {} bytes", encoded_data.len());
-
         Ok(encoded_data)
     }
 
-    /// 更新编码器配置
-    ///
-    /// 注意：更新配置需要重新创建编码器
+    /// 检测编码数据是否包含关键帧（IDR NAL unit，类型 = 5）
+    fn is_keyframe(&self, encoded_data: &[u8]) -> bool {
+        // 扫描 H.264 Annex B 格式的 NAL units（以 0x00 0x00 0x01 或 0x00 0x00 0x00 0x01 开头）
+        let mut i = 0;
+        while i + 3 < encoded_data.len() {
+            // 查找 start code
+            let start_code_3 = encoded_data[i] == 0 && encoded_data[i+1] == 0 && encoded_data[i+2] == 1;
+            let start_code_4 = i + 4 < encoded_data.len()
+                && encoded_data[i] == 0 && encoded_data[i+1] == 0
+                && encoded_data[i+2] == 0 && encoded_data[i+3] == 1;
+
+            if start_code_4 {
+                let nal_type = encoded_data[i+4] & 0x1F;
+                if nal_type == 5 { // IDR slice
+                    return true;
+                }
+                i += 4;
+            } else if start_code_3 {
+                let nal_type = encoded_data[i+3] & 0x1F;
+                if nal_type == 5 {
+                    return true;
+                }
+                i += 3;
+            } else {
+                i += 1;
+            }
+        }
+        false
+    }
+
     fn set_config(&mut self, config: EncoderConfig) {
         tracing::info!("Updating encoder config: {:?}", config);
-
         // 应用缩放因子
         let scaled_width =
             ((self.width as f32 * config.scale_factor / self.config.scale_factor) as u32 / 2) * 2;
@@ -240,6 +254,10 @@ impl VideoEncoder for H264Encoder {
             }
         }
     }
+
+    fn get_config(&self) -> EncoderConfig {
+        self.config.clone()
+    }
 }
 
 /// H.264 解码器
@@ -248,6 +266,14 @@ pub struct H264Decoder {
     #[allow(dead_code)]
     config: DecoderConfig,
     keyframe_requested: bool,
+}
+
+impl std::fmt::Debug for H264Decoder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("H264Decoder")
+            .field("keyframe_requested", &self.keyframe_requested)
+            .finish()
+    }
 }
 
 impl H264Decoder {

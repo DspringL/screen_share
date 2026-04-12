@@ -14,7 +14,7 @@ import { ConnectionStatus as Status, SessionRecord, ConnectionInfo } from '../ty
  * - ConnectionStatus: 连接状态显示
  * - SessionHistory: 会话历史列表
  */
-export function AgentPage() {
+export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoConnect?: string }) {
   // 连接状态管理
   const [connectionStatus, setConnectionStatus] = useState<Status>(Status.Disconnected);
   const [currentAddress, setCurrentAddress] = useState<string>();
@@ -117,6 +117,18 @@ export function AgentPage() {
     }
   };
 
+  // 自动测试模式：延迟 2 秒后自动连接（等待主控端服务器就绪）
+  useEffect(() => {
+    if (!autoConnect) return;
+    console.log('[AutoTest] 将在 2 秒后自动连接到:', autoConnect);
+    const timer = setTimeout(() => {
+      console.log('[AutoTest] 开始自动连接...');
+      handleConnect(autoConnect);
+    }, 2000);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoConnect]);
+
   /**
    * 处理断开连接
    */
@@ -170,9 +182,22 @@ export function AgentPage() {
     <div className="min-h-screen bg-gray-900 p-8">
       <div className="max-w-4xl mx-auto">
         {/* 页面标题 */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">被控端</h1>
-          <p className="text-gray-400">连接到主控端以共享您的屏幕</p>
+        <div className="mb-8 flex items-center gap-4">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
+              title="返回模式选择"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          )}
+          <div>
+            <h1 className="text-3xl font-bold text-white mb-1">被控端</h1>
+            <p className="text-gray-400">连接到主控端以共享您的屏幕</p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

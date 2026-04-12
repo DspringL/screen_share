@@ -4,6 +4,7 @@ version = "1.0.0"
 description = "跨平台屏幕共享系统"
 authors = ["ScreenShare Team"]
 edition = "2021"
+default-run = "screenshare"
 
 [lib]
 name = "screenshare_lib"
@@ -49,6 +50,9 @@ clap = { version = "4", features = ["derive"] }
 toml = "0.8"
 dirs = "5.0"
 hostname = "0.3"
+
+# base64 编码（帧数据传输）
+base64 = "0.22"
 
 # 测试依赖
 [dev-dependencies]

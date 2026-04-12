@@ -1,5 +1,8 @@
 // 会话管理模块
 
+#[cfg(test)]
+pub mod property_tests;
+
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -7,6 +10,7 @@ use std::path::PathBuf;
 
 /// 会话记录
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
 pub struct SessionRecord {
     /// 主控端地址
     pub address: String,

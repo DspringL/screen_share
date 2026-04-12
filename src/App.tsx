@@ -1,8 +1,26 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AgentPage } from "./pages/AgentPage";
+import { ControllerPage } from "./pages/ControllerPage";
+
+// 自动测试模式：通过 Vite define 注入
+// - VITE_AUTO_MODE=controller：主控端自动启动服务器
+// - VITE_AUTO_MODE=agent：被控端自动连接
+const AUTO_MODE = import.meta.env.VITE_AUTO_MODE as string;
+const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
 function App() {
   const [mode, setMode] = useState<"controller" | "agent" | null>(null);
+
+  // 自动测试模式：跳过模式选择界面
+  useEffect(() => {
+    if (AUTO_MODE === "controller") {
+      console.log("[AutoTest] 自动模式：主控端");
+      setMode("controller");
+    } else if (AUTO_MODE === "agent") {
+      console.log("[AutoTest] 自动模式：被控端，目标地址:", AUTO_AGENT_ADDRESS);
+      setMode("agent");
+    }
+  }, []);
 
   if (!mode) {
     return (
@@ -10,7 +28,7 @@ function App() {
         <div className="text-center">
           <h1 className="text-4xl font-bold text-white mb-8">ScreenShare</h1>
           <p className="text-gray-400 mb-8">选择运行模式</p>
-          <div className="flex gap-4">
+          <div className="flex gap-4 justify-center">
             <button
               onClick={() => setMode("controller")}
               className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
@@ -30,25 +48,24 @@ function App() {
   }
 
   if (mode === "agent") {
-    return <AgentPage />;
+    return (
+      <AgentPage
+        onBack={() => setMode(null)}
+        autoConnect={AUTO_MODE === "agent" ? AUTO_AGENT_ADDRESS : undefined}
+      />
+    );
   }
 
-  return (
-    <div className="h-screen bg-gray-900 text-white p-8">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-2xl font-bold">主控端</h1>
-        <button
-          onClick={() => setMode(null)}
-          className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded transition-colors"
-        >
-          返回
-        </button>
-      </div>
-      <div className="text-center text-gray-400 mt-20">
-        <p>主控端界面开发中...</p>
-      </div>
-    </div>
-  );
+  if (mode === "controller") {
+    return (
+      <ControllerPage
+        onBack={() => setMode(null)}
+        autoStart={AUTO_MODE === "controller"}
+      />
+    );
+  }
+
+  return null;
 }
 
 export default App;

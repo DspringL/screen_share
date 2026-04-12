@@ -28,6 +28,7 @@ pub enum Message {
         agent_id: String,
         sequence: u64,
         timestamp: u64,
+        is_keyframe: bool,
         data: Vec<u8>,
     },
     /// 设置画质级别
@@ -304,6 +305,7 @@ mod tests {
             agent_id: "agent-1".to_string(),
             sequence: 42,
             timestamp: 1234567890,
+            is_keyframe: true,
             data: vec![1, 2, 3, 4, 5],
         };
         let packet = Packet::new(message.clone());

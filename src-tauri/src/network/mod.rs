@@ -114,11 +114,12 @@ impl NetworkClient {
     }
 
     /// 发送帧数据
-    pub async fn send_frame(&mut self, sequence: u64, timestamp: u64, data: Vec<u8>) -> Result<()> {
+    pub async fn send_frame(&mut self, sequence: u64, timestamp: u64, data: Vec<u8>, is_keyframe: bool) -> Result<()> {
         let message = Message::FrameData {
             agent_id: self.agent_id.clone(),
             sequence,
             timestamp,
+            is_keyframe,
             data,
         };
         self.send_message(&message).await
@@ -232,14 +233,14 @@ pub struct NetworkServer {
     connections: Arc<RwLock<HashMap<String, Arc<Mutex<WsServerStream>>>>>,
     listener_handle: Option<tokio::task::JoinHandle<()>>,
     shutdown_tx: Option<mpsc::Sender<()>>,
-    message_tx: mpsc::Sender<(String, Message)>,
-    message_rx: Option<mpsc::Receiver<(String, Message)>>,
+    message_tx: mpsc::Sender<(String, Message, Option<String>)>,
+    message_rx: Option<mpsc::Receiver<(String, Message, Option<String>)>>,
 }
 
 impl NetworkServer {
     /// 创建新的网络服务器
     pub fn new(port: u16) -> Self {
-        let (message_tx, message_rx) = mpsc::channel(100);
+        let (message_tx, message_rx) = mpsc::channel::<(String, Message, Option<String>)>(100);
         Self {
             port,
             connections: Arc::new(RwLock::new(HashMap::new())),
@@ -325,7 +326,7 @@ impl NetworkServer {
     }
 
     /// 获取消息接收器
-    pub fn take_message_receiver(&mut self) -> Option<mpsc::Receiver<(String, Message)>> {
+    pub fn take_message_receiver(&mut self) -> Option<mpsc::Receiver<(String, Message, Option<String>)>> {
         self.message_rx.take()
     }
 
@@ -394,7 +395,7 @@ impl NetworkServer {
         stream: TcpStream,
         addr: SocketAddr,
         connections: Arc<RwLock<HashMap<String, Arc<Mutex<WsServerStream>>>>>,
-        message_tx: mpsc::Sender<(String, Message)>,
+        message_tx: mpsc::Sender<(String, Message, Option<String>)>,
     ) -> Result<()> {
         // 升级为 WebSocket 连接
         let ws_stream = accept_async(stream)
@@ -416,15 +417,12 @@ impl NetworkServer {
                 WsMessage::Binary(data) => {
                     let packet = Packet::decode(&data)?;
                     match packet.message {
-                        Message::ConnectionRequest { agent_id, password } => {
+                        Message::ConnectionRequest { agent_id, password, .. } => {
                             tracing::info!(
                                 "Connection request from agent {} at {}",
                                 agent_id,
                                 addr
                             );
-
-                            // TODO: 验证密码（这里暂时自动接受）
-                            let _ = password;
 
                             // 发送接受响应
                             let response = Packet::new(Message::ConnectionResponse {
@@ -433,6 +431,13 @@ impl NetworkServer {
                             });
                             let response_data = response.encode()?;
                             stream.send(WsMessage::Binary(response_data)).await?;
+
+                            // 转发 ConnectionRequest 给 ConnectionManager，携带真实客户端地址
+                            let _ = message_tx.send((
+                                agent_id.clone(),
+                                Message::ConnectionRequest { agent_id: agent_id.clone(), password },
+                                Some(addr.to_string()),
+                            )).await;
 
                             Ok(agent_id)
                         }
@@ -454,9 +459,10 @@ impl NetworkServer {
         // 启动心跳监控和消息接收
         let agent_id_clone = agent_id.clone();
         let connections_clone = connections.clone();
+        let message_tx_clone = message_tx.clone();
         tokio::spawn(async move {
             if let Err(e) =
-                Self::handle_messages(ws_stream, agent_id_clone.clone(), message_tx).await
+                Self::handle_messages(ws_stream, agent_id_clone.clone(), message_tx_clone.clone()).await
             {
                 tracing::error!("Message handling error for agent {}: {}", agent_id_clone, e);
             }
@@ -465,6 +471,13 @@ impl NetworkServer {
             let mut conns = connections_clone.write().await;
             conns.remove(&agent_id_clone);
             tracing::info!("Agent {} disconnected", agent_id_clone);
+
+            // 通知 ConnectionManager 连接已断开
+            let _ = message_tx_clone.send((
+                agent_id_clone.clone(),
+                Message::Disconnect { reason: "Connection closed".to_string() },
+                None,
+            )).await;
         });
 
         Ok(())
@@ -474,7 +487,7 @@ impl NetworkServer {
     async fn handle_messages(
         ws_stream: Arc<Mutex<WsServerStream>>,
         agent_id: String,
-        message_tx: mpsc::Sender<(String, Message)>,
+        message_tx: mpsc::Sender<(String, Message, Option<String>)>,
     ) -> Result<()> {
         let mut last_heartbeat = tokio::time::Instant::now();
         let mut heartbeat_checker = interval(Duration::from_secs(10));
@@ -514,7 +527,7 @@ impl NetworkServer {
                                         }
                                         _ => {
                                             // 转发其他消息
-                                            message_tx.send((agent_id.clone(), packet.message)).await?;
+                                            message_tx.send((agent_id.clone(), packet.message, None)).await?;
                                         }
                                     }
                                 }

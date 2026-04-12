@@ -1,23 +1,4 @@
 # Clippy 配置文件
+# 使用标准 clippy.toml 格式
 
-# 允许的 lint
-allow = []
-
-# 警告级别的 lint
-warn = [
-    "clippy::all",
-    "clippy::pedantic",
-]
-
-# 拒绝级别的 lint
-deny = [
-    "clippy::unwrap_used",
-    "clippy::expect_used",
-]
-
-# 忽略的 lint
-ignore = [
-    "clippy::module_name_repetitions",
-    "clippy::missing_errors_doc",
-    "clippy::missing_panics_doc",
-]
+avoid-breaking-exported-api = false

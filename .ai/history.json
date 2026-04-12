@@ -1,0 +1,15 @@
+[
+  {
+    "id": "task-update-001",
+    "question": "Update the tasks for the screen-sharing-system",
+    "plan": "分析现有任务状态，更新任务列表以反映当前实现进度和需求变化，优化任务描述和优先级",
+    "created_at": "2025-01-15T10:30:00Z",
+    "completed_at": null,
+    "ref_file_list": [
+      ".kiro/specs/screen-sharing-system/tasks.md",
+      ".kiro/specs/screen-sharing-system/requirements.md", 
+      ".kiro/specs/screen-sharing-system/design.md"
+    ],
+    "change_list": []
+  }
+]

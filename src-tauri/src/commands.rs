@@ -266,3 +266,434 @@ mod tests {
         assert!(json.contains("\"address\":\"192.168.1.10:8888\""));
     }
 }
+
+// ============================================================================
+// 主控端命令接口
+// ============================================================================
+
+use crate::controller::auth_manager::AcceptanceMode;
+use crate::controller::ControllerManager;
+use crate::network::protocol::QualityLevel;
+
+/// 全局 ControllerManager 状态
+pub struct ControllerState {
+    pub manager: Arc<Mutex<ControllerManager>>,
+}
+
+/// 主控端连接信息
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ControllerConnectionInfo {
+    pub agent_id: String,
+    pub address: String,
+    pub display_name: String,
+    pub status: String,
+    pub connected_at: String,
+}
+
+/// 启动主控端服务器
+///
+/// # 参数
+///
+/// - `port`: 服务器监听端口
+///
+/// # 返回
+///
+/// - `Ok(())`: 启动成功
+/// - `Err(String)`: 启动失败，返回错误信息
+#[tauri::command]
+pub async fn start_server(
+    port: u16,
+    state: State<'_, ControllerState>,
+    app: AppHandle,
+) -> Result<(), String> {
+    tracing::info!("Command: start_server on port {}", port);
+
+    let mut manager = state.manager.lock().await;
+    manager.start().await.map_err(|e| e.to_string())?;
+
+    if let Some(mut frame_rx) = manager.take_frame_receiver().await {
+        let app_handle = app.clone();
+        tokio::spawn(async move {
+            let mut frame_count = 0u64;
+            let mut known_agents: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+            while let Some((agent_id, frame_data, is_keyframe)) = frame_rx.recv().await {
+                frame_count += 1;
+
+                // 新 agent 第一帧到达时，立即发送 agent-connected 事件
+                // 确保前端 VideoCell 在关键帧到达前就已挂载
+                if known_agents.insert(agent_id.clone()) {
+                    tracing::info!("New agent first frame, emitting agent-connected: {}", agent_id);
+                    let _ = app_handle.emit("agent-connected", &agent_id);
+                }
+
+                if frame_count == 1 || is_keyframe {
+                    tracing::info!(
+                        "Pushing frame to frontend: agent={}, size={}B, keyframe={}, total={}, first_bytes={:02X?}",
+                        agent_id, frame_data.len(), is_keyframe, frame_count,
+                        &frame_data[..frame_data.len().min(8)]
+                    );
+                } else if frame_count % 100 == 0 {
+                    tracing::debug!("Frame push progress: agent={}, total={}", agent_id, frame_count);
+                }
+                use base64::Engine;
+                let b64 = base64::engine::general_purpose::STANDARD.encode(&frame_data);
+                let _ = app_handle.emit("frame-received", serde_json::json!({
+                    "agentId": agent_id,
+                    "frameData": b64,
+                    "isKeyframe": is_keyframe,
+                    "encoding": "h264_base64"
+                }));
+            }
+            tracing::info!("Frame push task ended, total frames pushed: {}", frame_count);
+        });
+    }
+
+    tracing::info!("Server started successfully");
+    Ok(())
+}
+
+/// 停止主控端服务器
+///
+/// # 返回
+///
+/// - `Ok(())`: 停止成功
+/// - `Err(String)`: 停止失败，返回错误信息
+#[tauri::command]
+pub async fn stop_server(state: State<'_, ControllerState>) -> Result<(), String> {
+    tracing::info!("Command: stop_server");
+
+    let manager = state.manager.lock().await;
+    manager.stop().await.map_err(|e| e.to_string())?;
+
+    tracing::info!("Server stopped successfully");
+    Ok(())
+}
+
+/// 断开指定被控端
+///
+/// # 参数
+///
+/// - `agent_id`: 被控端 ID
+///
+/// # 返回
+///
+/// - `Ok(())`: 断开成功
+/// - `Err(String)`: 断开失败，返回错误信息
+#[tauri::command]
+pub async fn disconnect_agent(
+    agent_id: String,
+    state: State<'_, ControllerState>,
+    app: AppHandle,
+) -> Result<(), String> {
+    tracing::info!("Command: disconnect_agent {}", agent_id);
+
+    let manager = state.manager.lock().await;
+    manager
+        .disconnect_agent(&agent_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    // 推送断开事件
+    let _ = app.emit("agent-disconnected", agent_id);
+
+    tracing::info!("Agent disconnected successfully");
+    Ok(())
+}
+
+/// 设置画质级别
+///
+/// # 参数
+///
+/// - `level`: 画质级别（Smooth/Balanced/Original）
+///
+/// # 返回
+///
+/// - `Ok(())`: 设置成功
+/// - `Err(String)`: 设置失败，返回错误信息
+#[tauri::command]
+pub async fn set_quality_level(
+    level: String,
+    state: State<'_, ControllerState>,
+) -> Result<(), String> {
+    tracing::info!("Command: set_quality_level to {}", level);
+
+    let quality_level = match level.as_str() {
+        "Smooth" => QualityLevel::Smooth,
+        "Balanced" => QualityLevel::Balanced,
+        "Original" => QualityLevel::Original,
+        _ => return Err(format!("Invalid quality level: {}", level)),
+    };
+
+    let manager = state.manager.lock().await;
+    manager
+        .set_quality_level(quality_level)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    tracing::info!("Quality level set successfully");
+    Ok(())
+}
+
+/// 设置接受模式
+///
+/// # 参数
+///
+/// - `mode`: 接受模式（Auto/Manual）
+///
+/// # 返回
+///
+/// - `Ok(())`: 设置成功
+/// - `Err(String)`: 设置失败，返回错误信息
+#[tauri::command]
+pub async fn set_acceptance_mode(
+    mode: String,
+    state: State<'_, ControllerState>,
+) -> Result<(), String> {
+    tracing::info!("Command: set_acceptance_mode to {}", mode);
+
+    let acceptance_mode = match mode.as_str() {
+        "Auto" => AcceptanceMode::Auto,
+        "Manual" => AcceptanceMode::Manual,
+        _ => return Err(format!("Invalid acceptance mode: {}", mode)),
+    };
+
+    let manager = state.manager.lock().await;
+    let conn_mgr = manager.get_connection_manager().await;
+    conn_mgr.set_acceptance_mode(acceptance_mode).await;
+
+    tracing::info!("Acceptance mode set successfully");
+    Ok(())
+}
+
+/// 设置密码保护
+///
+/// # 参数
+///
+/// - `password`: 密码（空字符串表示禁用密码保护）
+///
+/// # 返回
+///
+/// - `Ok(())`: 设置成功
+/// - `Err(String)`: 设置失败，返回错误信息
+#[tauri::command]
+pub async fn set_password(
+    password: String,
+    state: State<'_, ControllerState>,
+) -> Result<(), String> {
+    tracing::info!("Command: set_password");
+
+    let pwd = if password.is_empty() {
+        None
+    } else {
+        Some(password)
+    };
+
+    let manager = state.manager.lock().await;
+    let conn_mgr = manager.get_connection_manager().await;
+    conn_mgr.set_password(pwd).await;
+
+    tracing::info!("Password set successfully");
+    Ok(())
+}
+
+/// 设置被控端别名
+///
+/// # 参数
+///
+/// - `agent_id`: 被控端 ID
+/// - `alias`: 别名
+///
+/// # 返回
+///
+/// - `Ok(())`: 设置成功
+/// - `Err(String)`: 设置失败，返回错误信息
+#[tauri::command]
+pub async fn set_alias(
+    agent_id: String,
+    alias: String,
+    state: State<'_, ControllerState>,
+) -> Result<(), String> {
+    tracing::info!("Command: set_alias for {} to {}", agent_id, alias);
+
+    let manager = state.manager.lock().await;
+    manager
+        .set_alias(agent_id, alias)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    tracing::info!("Alias set successfully");
+    Ok(())
+}
+
+/// 获取已连接的被控端列表
+///
+/// # 返回
+///
+/// - `Ok(Vec<ControllerConnectionInfo>)`: 连接列表
+/// - `Err(String)`: 获取失败，返回错误信息
+#[tauri::command]
+pub async fn get_connected_agents(
+    state: State<'_, ControllerState>,
+) -> Result<Vec<ControllerConnectionInfo>, String> {
+    tracing::debug!("Command: get_connected_agents");
+
+    let manager = state.manager.lock().await;
+    let connections = manager.get_connected_agents().await;
+
+    let mut result = Vec::new();
+    for conn in connections {
+        let display_name = manager.get_display_name(&conn.agent_id).await;
+        result.push(ControllerConnectionInfo {
+            agent_id: conn.agent_id,
+            address: conn.address,
+            display_name,
+            status: format!("{:?}", conn.status),
+            connected_at: conn.connected_at.to_rfc3339(),
+        });
+    }
+
+    Ok(result)
+}
+
+/// 接受待处理的连接请求
+///
+/// # 参数
+///
+/// - `agent_id`: 被控端 ID
+///
+/// # 返回
+///
+/// - `Ok(())`: 接受成功
+/// - `Err(String)`: 接受失败，返回错误信息
+#[tauri::command]
+pub async fn accept_pending_request(
+    agent_id: String,
+    state: State<'_, ControllerState>,
+    app: AppHandle,
+) -> Result<(), String> {
+    tracing::info!("Command: accept_pending_request for {}", agent_id);
+
+    let manager = state.manager.lock().await;
+    let conn_mgr = manager.get_connection_manager().await;
+    conn_mgr
+        .accept_pending_request(&agent_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    // 推送连接事件
+    let _ = app.emit("agent-connected", agent_id);
+
+    tracing::info!("Pending request accepted");
+    Ok(())
+}
+
+/// 拒绝待处理的连接请求
+///
+/// # 参数
+///
+/// - `agent_id`: 被控端 ID
+/// - `reason`: 拒绝原因
+///
+/// # 返回
+///
+/// - `Ok(())`: 拒绝成功
+/// - `Err(String)`: 拒绝失败，返回错误信息
+#[tauri::command]
+pub async fn reject_pending_request(
+    agent_id: String,
+    reason: String,
+    state: State<'_, ControllerState>,
+) -> Result<(), String> {
+    tracing::info!("Command: reject_pending_request for {}", agent_id);
+
+    let manager = state.manager.lock().await;
+    let conn_mgr = manager.get_connection_manager().await;
+    conn_mgr
+        .reject_pending_request(&agent_id, reason)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    tracing::info!("Pending request rejected");
+    Ok(())
+}
+
+
+// ============================================================================
+// 配置管理命令
+// ============================================================================
+
+use crate::config::{AgentConfig, ControllerConfig};
+
+/// 加载主控端配置
+#[tauri::command]
+pub async fn load_controller_config() -> Result<ControllerConfig, String> {
+    tracing::info!("Command: load_controller_config");
+    
+    ControllerConfig::load()
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// 保存主控端配置
+#[tauri::command]
+pub async fn save_controller_config(config: ControllerConfig) -> Result<(), String> {
+    tracing::info!("Command: save_controller_config");
+    
+    config.save().await.map_err(|e| e.to_string())
+}
+
+/// 加载被控端配置
+#[tauri::command]
+pub async fn load_agent_config() -> Result<AgentConfig, String> {
+    tracing::info!("Command: load_agent_config");
+    
+    AgentConfig::load()
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// 保存被控端配置
+#[tauri::command]
+pub async fn save_agent_config(config: AgentConfig) -> Result<(), String> {
+    tracing::info!("Command: save_agent_config");
+    
+    config.save().await.map_err(|e| e.to_string())
+}
+
+/// 保存日志内容到文件（桌面）
+#[tauri::command]
+pub async fn save_log_file(content: String) -> Result<String, String> {
+    let desktop = dirs::desktop_dir()
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    
+    let filename = format!(
+        "screenshare-log-{}.txt",
+        chrono::Local::now().format("%Y%m%d_%H%M%S")
+    );
+    let path = desktop.join(&filename);
+    
+    tokio::fs::write(&path, content)
+        .await
+        .map_err(|e| e.to_string())?;
+    
+    tracing::info!("Log saved to: {:?}", path);
+    Ok(path.to_string_lossy().to_string())
+}
+
+/// 切换开发者工具（仅开发模式）
+#[tauri::command]
+pub fn toggle_devtools(app: AppHandle) {
+    #[cfg(debug_assertions)]
+    {
+        use tauri::Manager;
+        if let Some(window) = app.get_webview_window("main") {
+            if window.is_devtools_open() {
+                window.close_devtools();
+            } else {
+                window.open_devtools();
+            }
+        }
+    }
+}

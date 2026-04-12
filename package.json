@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:agent-vite": "vite --config vite.config.agent.ts",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "tauri:dev": "tauri dev",
+    "tauri:dev": "RUST_LOG=screenshare=debug,info tauri dev",
+    "tauri:dev:controller": "RUST_LOG=screenshare=debug,info tauri dev",
+    "tauri:dev:agent": "RUST_LOG=screenshare=debug,info tauri dev --config src-tauri/tauri.agent.conf.json",
+    "test:auto": "bash scripts/auto_test.sh",
     "tauri:build": "tauri build",
     "build:all": "npm run build:macos-intel && npm run build:macos-arm && npm run build:windows && npm run build:linux",
     "build:macos-intel": "tauri build --target x86_64-apple-darwin",
@@ -17,7 +21,10 @@
     "build:linux": "tauri build --target x86_64-unknown-linux-gnu",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\""
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
@@ -28,6 +35,7 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",
+    "@types/node": "^20.12.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
@@ -37,10 +45,12 @@
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.6",
+    "jsdom": "^29.0.2",
     "postcss": "^8.4.38",
     "prettier": "^3.2.5",
     "tailwindcss": "^3.4.3",
     "typescript": "^5.4.5",
-    "vite": "^5.2.11"
+    "vite": "^5.2.11",
+    "vitest": "^1.6.0"
   }
 }
