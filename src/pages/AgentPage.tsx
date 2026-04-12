@@ -19,8 +19,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
     if (!onBack) return;
     const connected = connectionStatus === Status.Connected || connectionStatus === Status.Disconnecting;
     if (connected) {
-      const confirmed = window.confirm('当前已连接到主控端，确认断开连接并返回吗？');
-      if (!confirmed) return;
+      // Tauri 不支持 window.confirm，直接断开再返回
       try { await invoke('disconnect'); } catch (e) { console.warn('断开连接失败，仍然返回:', e); }
     }
     onBack();

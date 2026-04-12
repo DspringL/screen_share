@@ -42,6 +42,7 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
   const [fullscreenAgent, setFullscreenAgent] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [showConnections, setShowConnections] = useState(false);
+  const [showBackConfirm, setShowBackConfirm] = useState(false);
   const [settings, setSettings] = useState<Settings>({
     qualityLevel: 'Balanced',
     acceptanceMode: 'Auto',
@@ -389,16 +390,12 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
             <div className="flex items-center gap-3">
               {onBack && (
                 <button
-                  onClick={async () => {
+                  onClick={() => {
                     if (serverRunning) {
-                      const msg = connections.length > 0
-                        ? `当前有 ${connections.length} 个被控端连接，确认停止服务器并返回吗？`
-                        : '确认停止服务器并返回吗？';
-                      if (!window.confirm(msg)) return;
-                      try { await invoke('stop_server'); } catch { /* ignore */ }
-                      setServerRunning(false); setStreams([]); setConnections([]);
+                      setShowBackConfirm(true);
+                    } else {
+                      onBack();
                     }
-                    onBack();
                   }}
                   className="w-8 h-8 rounded-xl flex items-center justify-center transition-all hover:-translate-x-0.5"
                   style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}>
@@ -486,6 +483,36 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               {error}
+            </div>
+          )}
+
+          {/* 返回确认弹窗 */}
+          {showBackConfirm && (
+            <div className="mx-4 mt-2 px-4 py-3 rounded-xl flex items-center justify-between gap-4"
+              style={{ background: 'rgba(224,90,122,0.08)', border: '1px solid rgba(224,90,122,0.3)' }}>
+              <span className="text-sm text-gray-300">
+                {connections.length > 0
+                  ? `当前有 ${connections.length} 个被控端连接，停止服务器并返回？`
+                  : '确认停止服务器并返回？'}
+              </span>
+              <div className="flex gap-2 flex-shrink-0">
+                <button
+                  onClick={async () => {
+                    try { await invoke('stop_server'); } catch { /* ignore */ }
+                    setServerRunning(false); setStreams([]); setConnections([]);
+                    setShowBackConfirm(false);
+                    onBack?.();
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-all btn-primary">
+                  确认返回
+                </button>
+                <button
+                  onClick={() => setShowBackConfirm(false)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 transition-all"
+                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                  取消
+                </button>
+              </div>
             </div>
           )}
 

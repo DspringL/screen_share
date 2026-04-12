@@ -39,7 +39,6 @@ function App() {
             style={{ background: 'linear-gradient(135deg, #fff 30%, #e05a7a 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
             分心有术
           </h1>
-          <p className="text-sm mb-1" style={{ color: '#e05a7a', letterSpacing: '0.15em' }}>Fighting</p>
 
           {/* 模式选择卡片 */}
           <div className="flex gap-5 justify-center">
