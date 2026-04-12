@@ -339,17 +339,24 @@ const VideoCell: React.FC<{
 
 /**
  * 网格视图组件
+ * 监控风格：1格独占，2格左右，3-4格2x2，5-6格2x3，7-9格3x3，以此类推
+ * 一屏内铺满，超出时滚动
  */
 export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frameKeyframeMap, agentKeyframeRef, canvasRefMap }) => {
-  const calculateGridLayout = (count: number) => {
-    if (count === 0) return { cols: 0, rows: 0 };
-    if (count === 1) return { cols: 1, rows: 1 };
-    if (count <= 4) return { cols: 2, rows: 2 };
-    if (count <= 9) return { cols: 3, rows: 3 };
-    return { cols: 4, rows: Math.ceil(count / 4) };
+  // 根据数量计算列数
+  const getCols = (count: number) => {
+    if (count <= 1) return 1;
+    if (count <= 4) return 2;
+    if (count <= 9) return 3;
+    return 4;
   };
 
-  const layout = calculateGridLayout(streams.length);
+  const cols = getCols(streams.length);
+  // 行数：向上取整
+  const rows = streams.length === 0 ? 0 : Math.ceil(streams.length / cols);
+  // 是否需要滚动：超过一屏的行数阈值（cols决定行高，超过3行时滚动）
+  const maxRowsInView = cols <= 1 ? 1 : cols <= 2 ? 2 : 3;
+  const needsScroll = rows > maxRowsInView;
 
   if (streams.length === 0) {
     return (
@@ -370,26 +377,40 @@ export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frame
   }
 
   return (
-    <div className="overflow-y-auto h-full" style={{ background: '#0f0f13' }}>
-      <div className="grid gap-2 p-3"
+    <div className={`h-full ${needsScroll ? 'overflow-y-auto' : 'overflow-hidden'}`}
+      style={{ background: '#0f0f13' }}>
+      <div
+        className="grid gap-1 p-1"
         style={{
-          gridTemplateColumns: `repeat(${layout.cols}, 1fr)`,
-          // 每格固定最小高度，内容多时自然撑开可滚动
-          gridAutoRows: 'minmax(200px, 1fr)',
-          // 连接数少时撑满屏幕，多时自然溢出
-          minHeight: '100%',
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          // 不超出一屏时等分高度，超出时每行固定比例高度
+          gridTemplateRows: needsScroll
+            ? `repeat(${rows}, calc((100vh - 60px) / ${maxRowsInView}))`
+            : `repeat(${rows}, 1fr)`,
+          height: needsScroll ? 'auto' : '100%',
         }}
       >
-        {streams.map((stream) => (
-          <VideoCell
-            key={stream.agentId}
-            stream={stream}
-            onFullscreen={onFullscreen}
-            frameKeyframeMap={frameKeyframeMap}
-            agentKeyframeRef={agentKeyframeRef}
-            canvasRefMap={canvasRefMap}
-          />
-        ))}
+        {/* 填充空格，保持网格对齐（如3格填第4格空位） */}
+        {Array.from({ length: cols * rows }).map((_, i) => {
+          const stream = streams[i];
+          if (!stream) {
+            // 空格占位
+            return (
+              <div key={`empty-${i}`} className="rounded-xl"
+                style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }} />
+            );
+          }
+          return (
+            <VideoCell
+              key={stream.agentId}
+              stream={stream}
+              onFullscreen={onFullscreen}
+              frameKeyframeMap={frameKeyframeMap}
+              agentKeyframeRef={agentKeyframeRef}
+              canvasRefMap={canvasRefMap}
+            />
+          );
+        })}
       </div>
     </div>
   );
