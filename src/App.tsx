@@ -16,13 +16,24 @@ async function resizeWindow(mode: keyof typeof WINDOW_SIZES) {
   try {
     const win = getCurrentWindow();
     const s = WINDOW_SIZES[mode];
-    // 先解除限制才能调整尺寸
+
+    // 1. 先解除 resizable 限制，否则 setSize 在锁定状态下无效
     await win.setResizable(true);
-    await win.setMaxSize(new LogicalSize(s.maxWidth, s.maxHeight));
-    await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
-    await win.setSize(new LogicalSize(s.width, s.height));
+
+    if (s.resizable) {
+      // 功能页：清除 maxSize 限制（传 null），再设 minSize 和 size
+      await win.setMaxSize(null);
+      await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
+      await win.setSize(new LogicalSize(s.width, s.height));
+    } else {
+      // 首页：先设 size，再用 min/max 锁死
+      await win.setSize(new LogicalSize(s.width, s.height));
+      await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
+      await win.setMaxSize(new LogicalSize(s.maxWidth, s.maxHeight));
+      await win.setResizable(false);
+    }
+
     await win.center();
-    await win.setResizable(s.resizable);
   } catch (e) {
     console.warn('窗口调整失败:', e);
   }
