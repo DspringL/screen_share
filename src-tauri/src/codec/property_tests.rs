@@ -8,7 +8,7 @@ use crate::capture::QualityLevel;
 // QualityLevel::to_encoder_config() 是 to_config() 的别名，供属性测试使用
 impl QualityLevel {
     pub fn to_encoder_config(&self) -> EncoderConfig {
-        self.to_config()
+        (*self).to_config()
     }
 }
 

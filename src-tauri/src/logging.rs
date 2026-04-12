@@ -4,13 +4,14 @@ use tracing::Level;
 use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
 /// 日志级别
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum LogLevel {
     /// 错误级别
     Error,
     /// 警告级别
     Warn,
     /// 信息级别
+    #[default]
     Info,
     /// 调试级别
     Debug,
@@ -20,7 +21,7 @@ pub enum LogLevel {
 
 impl LogLevel {
     /// 转换为 tracing::Level
-    pub fn to_tracing_level(&self) -> Level {
+    pub fn to_tracing_level(self) -> Level {
         match self {
             LogLevel::Error => Level::ERROR,
             LogLevel::Warn => Level::WARN,
@@ -30,8 +31,8 @@ impl LogLevel {
         }
     }
 
-    /// 从字符串解析
-    pub fn from_str(s: &str) -> Option<Self> {
+    /// 从字符串解析（返回 Option，不与 FromStr trait 冲突）
+    pub fn parse(s: &str) -> Option<Self> {
         match s.to_lowercase().as_str() {
             "error" => Some(LogLevel::Error),
             "warn" | "warning" => Some(LogLevel::Warn),
@@ -54,12 +55,6 @@ impl LogLevel {
     }
 }
 
-impl Default for LogLevel {
-    fn default() -> Self {
-        LogLevel::Info
-    }
-}
-
 impl std::fmt::Display for LogLevel {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.as_str())
@@ -70,7 +65,7 @@ impl std::str::FromStr for LogLevel {
     type Err = String;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Self::from_str(s).ok_or_else(|| format!("无效的日志级别: {}", s))
+        Self::parse(s).ok_or_else(|| format!("无效的日志级别: {}", s))
     }
 }
 
@@ -236,14 +231,14 @@ mod tests {
 
     #[test]
     fn test_log_level_from_str() {
-        assert_eq!(LogLevel::from_str("error"), Some(LogLevel::Error));
-        assert_eq!(LogLevel::from_str("ERROR"), Some(LogLevel::Error));
-        assert_eq!(LogLevel::from_str("warn"), Some(LogLevel::Warn));
-        assert_eq!(LogLevel::from_str("warning"), Some(LogLevel::Warn));
-        assert_eq!(LogLevel::from_str("info"), Some(LogLevel::Info));
-        assert_eq!(LogLevel::from_str("debug"), Some(LogLevel::Debug));
-        assert_eq!(LogLevel::from_str("trace"), Some(LogLevel::Trace));
-        assert_eq!(LogLevel::from_str("invalid"), None);
+        assert_eq!(LogLevel::parse("error"), Some(LogLevel::Error));
+        assert_eq!(LogLevel::parse("ERROR"), Some(LogLevel::Error));
+        assert_eq!(LogLevel::parse("warn"), Some(LogLevel::Warn));
+        assert_eq!(LogLevel::parse("warning"), Some(LogLevel::Warn));
+        assert_eq!(LogLevel::parse("info"), Some(LogLevel::Info));
+        assert_eq!(LogLevel::parse("debug"), Some(LogLevel::Debug));
+        assert_eq!(LogLevel::parse("trace"), Some(LogLevel::Trace));
+        assert_eq!(LogLevel::parse("invalid"), None);
     }
 
     #[test]

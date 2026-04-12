@@ -61,6 +61,7 @@ impl MacOSCapturer {
     /// # 参数
     ///
     /// - `monitor_index`: 显示器索引（0 为主显示器）
+    #[allow(dead_code)]
     pub fn with_monitor(monitor_index: usize) -> Result<Self> {
         tracing::info!("Initializing macOS screen capturer with monitor {}", monitor_index);
 

@@ -345,7 +345,7 @@ impl ErrorRecovery {
     }
 
     /// 使用默认配置创建（最多重试3次，初始退避100ms）
-    pub fn default() -> Self {
+    pub fn default_config() -> Self {
         Self::new(3, 100)
     }
 
@@ -431,7 +431,7 @@ impl ErrorRecovery {
 
 impl Default for ErrorRecovery {
     fn default() -> Self {
-        Self::default()
+        Self::new(3, 100)
     }
 }
 

@@ -107,7 +107,7 @@ impl QualityLevel {
     ///   - 比特率: 5000 kbps
     ///   - 帧率: 30 fps
     ///   - 缩放因子: 1.0
-    pub fn to_config(&self) -> crate::codec::EncoderConfig {
+    pub fn to_config(self) -> crate::codec::EncoderConfig {
         match self {
             QualityLevel::Smooth => crate::codec::EncoderConfig {
                 bitrate: 1000,
@@ -653,8 +653,8 @@ impl CaptureManager {
     /// 在 RGBA 缓冲区中央绘制文字（使用内置 5x7 点阵字体，scale 为放大倍数）
     fn draw_text_centered(rgba: &mut [u8], width: u32, height: u32, text: &str, scale: u32) {
         let ascii: String = text.chars().map(|c| if c.is_ascii() { c } else { ' ' }).collect();
-        let char_w = (6 * scale) as u32;
-        let char_h = (8 * scale) as u32;
+        let char_w = 6 * scale;
+        let char_h = 8 * scale;
         let text_w = ascii.len() as u32 * char_w;
         let text_h = char_h;
 

@@ -23,7 +23,8 @@ pub struct DecodedFrame {
 
 /// 视频流信息
 struct VideoStream {
-    /// 被控端 ID
+    /// 被控端 ID（保留供未来使用）
+    #[allow(dead_code)]
     agent_id: String,
     /// H.264 解码器
     decoder: H264Decoder,
@@ -89,6 +90,12 @@ pub struct DisplayManager {
     fullscreen_agent: Arc<RwLock<Option<String>>>,
     /// 当前画质级别
     quality_level: Arc<RwLock<QualityLevel>>,
+}
+
+impl Default for DisplayManager {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl DisplayManager {
