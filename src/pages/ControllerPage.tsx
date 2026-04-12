@@ -472,7 +472,7 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
             )}
 
             {/* 调试工具栏（仅开发模式） */}
-            <DebugBar role="controller" />
+            {import.meta.env.DEV && <DebugBar role="controller" />}
           </div>
 
           {/* 主内容区域 */}

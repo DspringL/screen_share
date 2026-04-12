@@ -220,7 +220,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
         </div>
 
         {/* 调试工具栏（仅开发模式） */}
-        <DebugBar role="agent" showMockCapture />
+        {import.meta.env.DEV && <DebugBar role="agent" showMockCapture />}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* 左侧：连接输入和状态 */}
