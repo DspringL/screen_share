@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { AgentPage } from "./pages/AgentPage";
 import { ControllerPage } from "./pages/ControllerPage";
 
 const AUTO_MODE = import.meta.env.VITE_AUTO_MODE as string;
 const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
-// 各模式的窗口尺寸
 const WINDOW_SIZES = {
   home:       { width: 480,  height: 560,  minWidth: 400, minHeight: 400 },
   controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600 },
@@ -17,8 +16,8 @@ async function resizeWindow(mode: keyof typeof WINDOW_SIZES) {
   try {
     const win = getCurrentWindow();
     const s = WINDOW_SIZES[mode];
-    await win.setMinSize({ type: 'Logical', width: s.minWidth, height: s.minHeight });
-    await win.setSize({ type: 'Logical', width: s.width, height: s.height });
+    await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
+    await win.setSize(new LogicalSize(s.width, s.height));
     await win.center();
   } catch (e) {
     console.warn('窗口调整失败:', e);
