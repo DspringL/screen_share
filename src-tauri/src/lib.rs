@@ -1,4 +1,6 @@
 // 共享库入口，供 GUI 和 CLI 模式使用
+// 这些模块包含完整的公开 API，部分在当前 binary 中未直接调用，属于预留接口
+#![allow(dead_code, unused_imports)]
 
 pub mod agent;
 pub mod capture;

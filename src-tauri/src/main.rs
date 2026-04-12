@@ -1,5 +1,7 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// lib 中的公开 API 在 bin 里不一定全部调用，属于预留接口，允许 dead_code
+#![allow(dead_code, unused_imports)]
 
 use std::sync::Arc;
 use tauri::Manager;

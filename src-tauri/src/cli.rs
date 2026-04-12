@@ -1,4 +1,6 @@
 // CLI 模式入口点 - 独立于 Tauri 的命令行工具
+// 这些模块包含完整的公开 API，部分在 CLI 中未直接调用，属于预留接口
+#![allow(dead_code, unused_imports)]
 
 mod agent;
 mod capture;

@@ -309,7 +309,7 @@ pub async fn start_server(
 ) -> Result<(), String> {
     tracing::info!("Command: start_server on port {}", port);
 
-    let mut manager = state.manager.lock().await;
+    let manager = state.manager.lock().await;
     manager.start().await.map_err(|e| e.to_string())?;
 
     if let Some(mut frame_rx) = manager.take_frame_receiver().await {
@@ -334,7 +334,7 @@ pub async fn start_server(
                         agent_id, frame_data.len(), is_keyframe, frame_count,
                         &frame_data[..frame_data.len().min(8)]
                     );
-                } else if frame_count % 100 == 0 {
+                } else if frame_count.is_multiple_of(100) {
                     tracing::debug!("Frame push progress: agent={}, total={}", agent_id, frame_count);
                 }
                 use base64::Engine;

@@ -1,5 +1,5 @@
 #!/bin/bash
-# 推送前自动检查，防止带错误的代码进入远端
+# 推送前自动检查，与 GitHub CI 保持完全一致，防止带错误的代码进入远端
 
 set -e
 
@@ -10,8 +10,9 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
-echo "🔍 运行 Rust clippy 检查..."
-cargo clippy --manifest-path src-tauri/Cargo.toml --lib -- -D warnings
+echo "🔍 运行 Rust clippy 检查（全部 target，与 CI 一致）..."
+# 不加 --lib，检查所有 bin + lib target，与 CI 的 cargo clippy 行为一致
+cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
 if [ $? -ne 0 ]; then
   echo "❌ Rust clippy 失败，推送已阻止"
   exit 1
