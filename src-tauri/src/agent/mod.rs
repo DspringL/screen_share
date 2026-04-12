@@ -160,6 +160,11 @@ impl AgentManager {
             .context("Failed to load session history")
     }
 
+    pub async fn clear_session_history(&mut self) -> Result<()> {
+        self.session_manager.clear_history().await
+            .context("Failed to clear session history")
+    }
+
     pub fn is_connected(&self) -> bool {
         self.session_manager.is_connected()
     }

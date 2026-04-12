@@ -196,12 +196,10 @@ pub async fn get_session_history(
 pub async fn clear_session_history(state: State<'_, AgentState>) -> Result<(), String> {
     tracing::info!("Command: clear_session_history");
 
-    let _manager = state.manager.lock().await;
+    let mut manager = state.manager.lock().await;
+    manager.clear_session_history().await.map_err(|e| e.to_string())?;
 
-    // 注意：SessionManager 需要添加 clear_history 方法
-    // 这里暂时返回成功，实际实现需要在 SessionManager 中添加该方法
-    tracing::warn!("clear_session_history not fully implemented yet");
-
+    tracing::info!("Session history cleared");
     Ok(())
 }
 
