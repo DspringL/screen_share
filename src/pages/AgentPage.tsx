@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { ConnectionInput } from '../components/agent/ConnectionInput';
@@ -12,6 +12,19 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
   const [currentAddress, setCurrentAddress] = useState<string>();
   const [connectedAt, setConnectedAt] = useState<string>();
   const [error, setError] = useState<string>();
+  // 错误自动消失的定时器
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // 设置错误并在 4 秒后自动清除
+  const showError = (msg: string) => {
+    setError(msg);
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+    errorTimerRef.current = setTimeout(() => setError(undefined), 4000);
+  };
+
+  useEffect(() => () => {
+    if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+  }, []);
   const [sessionHistory, setSessionHistory] = useState<SessionRecord[]>([]);
   const [selectedAddress, setSelectedAddress] = useState<string>('');
 
@@ -33,13 +46,12 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
       setConnectionStatus(info.status as Status);
       setCurrentAddress(info.address);
       setConnectedAt(info.connectedAt);
-      if (info.error) setError(info.error);
+      if (info.error) showError(info.error);
     });
     const unlistenError = listen<ConnectionInfo>('connection-error', (event) => {
       const info = event.payload;
-      setError(info.error);
-      if (info.status) setConnectionStatus(info.status as Status);
-    });
+      if (info.error) showError(info.error);
+      if (info.status) setConnectionStatus(info.status as Status);    });
     return () => {
       unlistenStatus.then(fn => fn());
       unlistenError.then(fn => fn());
@@ -74,7 +86,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
       setConnectionStatus(Status.Disconnected);
       setCurrentAddress(undefined);
       const msg = typeof err === 'string' ? err : (err instanceof Error ? err.message : '连接失败，请检查地址和网络');
-      setError(msg);
+      showError(msg);
     }
   };
 
@@ -91,7 +103,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
     try {
       await invoke('disconnect');
     } catch (err) {
-      setError(typeof err === 'string' ? err : '断开连接失败');
+      showError(typeof err === 'string' ? err : '断开连接失败');
       setConnectionStatus(Status.Disconnected);
       setCurrentAddress(undefined);
       setConnectedAt(undefined);
@@ -105,7 +117,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
       console.log('会话历史已清空');
     } catch (err) {
       console.error('清空历史失败:', err);
-      setError(typeof err === 'string' ? err : '清空历史失败');
+      showError(typeof err === 'string' ? err : '清空历史失败');
     }
   };
 
