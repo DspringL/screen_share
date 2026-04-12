@@ -87,6 +87,7 @@ fn main() {
             commands::save_agent_config,
             commands::save_log_file,
             commands::toggle_devtools,
+            commands::set_mock_capture,
         ])
         .setup(|app| {
             // 开发模式下开启开发者工具

@@ -5,6 +5,7 @@ import { ConnectionInput } from '../components/agent/ConnectionInput';
 import { ConnectionStatus } from '../components/agent/ConnectionStatus';
 import { SessionHistory } from '../components/agent/SessionHistory';
 import { ConnectionStatus as Status, SessionRecord, ConnectionInfo } from '../types/agent';
+import { DebugBar } from '../components/DebugBar';
 
 /**
  * 被控端主页面
@@ -26,6 +27,24 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
 
   // 历史记录选择的地址（用于自动填充）
   const [selectedAddress, setSelectedAddress] = useState<string>('');
+
+  /**
+   * 带确认的返回处理：有连接时提示断开
+   */
+  const handleBack = async () => {
+    if (!onBack) return;
+    const connected = connectionStatus === Status.Connected || connectionStatus === Status.Disconnecting;
+    if (connected) {
+      const confirmed = window.confirm('当前已连接到主控端，确认断开连接并返回吗？');
+      if (!confirmed) return;
+      try {
+        await invoke('disconnect');
+      } catch (e) {
+        console.warn('断开连接失败，仍然返回:', e);
+      }
+    }
+    onBack();
+  };
 
   /**
    * 初始化：加载连接状态和会话历史
@@ -185,7 +204,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
         <div className="mb-8 flex items-center gap-4">
           {onBack && (
             <button
-              onClick={onBack}
+              onClick={handleBack}
               className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
               title="返回模式选择"
             >
@@ -199,6 +218,9 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
             <p className="text-gray-400">连接到主控端以共享您的屏幕</p>
           </div>
         </div>
+
+        {/* 调试工具栏（仅开发模式） */}
+        <DebugBar role="agent" showMockCapture />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* 左侧：连接输入和状态 */}

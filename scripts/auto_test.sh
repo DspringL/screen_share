@@ -47,8 +47,8 @@ echo -e "${GREEN}[$(date +%H:%M:%S)] 启动主控端（自动模式）...${NC}"
 RUST_LOG=screenshare=debug,info npm run tauri:dev:controller > "$CTRL_LOG" 2>&1 &
 CTRL_PID=$!
 
-echo -e "${GREEN}[$(date +%H:%M:%S)] 等待主控端启动（20秒）...${NC}"
-sleep 20
+echo -e "${GREEN}[$(date +%H:%M:%S)] 等待主控端启动（10秒）...${NC}"
+sleep 10
 
 # 检查主控端是否正常
 if ! kill -0 $CTRL_PID 2>/dev/null; then
@@ -70,8 +70,8 @@ echo -e "${GREEN}[$(date +%H:%M:%S)] 启动被控端（自动连接模式）...$
 RUST_LOG=screenshare=debug,info npm run tauri:dev:agent > "$AGENT_LOG" 2>&1 &
 AGENT_PID=$!
 
-echo -e "${GREEN}[$(date +%H:%M:%S)] 等待被控端连接（20秒）...${NC}"
-sleep 20
+echo -e "${GREEN}[$(date +%H:%M:%S)] 等待被控端连接（10秒）...${NC}"
+sleep 10
 
 # 检查被控端是否正常
 if ! kill -0 $AGENT_PID 2>/dev/null; then

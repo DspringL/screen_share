@@ -7,9 +7,32 @@
     "completed_at": null,
     "ref_file_list": [
       ".kiro/specs/screen-sharing-system/tasks.md",
-      ".kiro/specs/screen-sharing-system/requirements.md", 
+      ".kiro/specs/screen-sharing-system/requirements.md",
       ".kiro/specs/screen-sharing-system/design.md"
     ],
     "change_list": []
+  },
+  {
+    "id": "fix-fullscreen-lint-001",
+    "question": "继续（修复全屏切换 lint 错误，实现丝滑无黑屏全屏切换）",
+    "plan": "修复 GridView.tsx 第62行 useEffect 缺少 canvasRefMap 依赖的 warning，以及 FullscreenView.tsx 第71行多余 eslint-disable 的 error，使 lint 和 build 全部通过",
+    "created_at": "2026-04-12T13:30:00",
+    "completed_at": "2026-04-12T13:35:00",
+    "ref_file_list": [
+      "src/components/controller/GridView.tsx",
+      "src/components/controller/FullscreenView.tsx"
+    ],
+    "change_list": [
+      {
+        "file": "src/components/controller/GridView.tsx",
+        "change": "useEffect 依赖数组加入 canvasRefMap，消除 react-hooks/exhaustive-deps warning",
+        "status": "modify"
+      },
+      {
+        "file": "src/components/controller/FullscreenView.tsx",
+        "change": "移除多余的 eslint-disable-next-line 注释，消除 unused eslint-disable error",
+        "status": "modify"
+      }
+    ]
   }
 ]

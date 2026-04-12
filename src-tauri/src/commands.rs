@@ -664,12 +664,14 @@ pub async fn save_agent_config(config: AgentConfig) -> Result<(), String> {
 
 /// 保存日志内容到文件（桌面）
 #[tauri::command]
-pub async fn save_log_file(content: String) -> Result<String, String> {
+pub async fn save_log_file(content: String, role: Option<String>) -> Result<String, String> {
     let desktop = dirs::desktop_dir()
         .unwrap_or_else(|| std::path::PathBuf::from("."));
     
+    let role_str = role.as_deref().unwrap_or("app");
     let filename = format!(
-        "screenshare-log-{}.txt",
+        "screenshare-{}-{}.txt",
+        role_str,
         chrono::Local::now().format("%Y%m%d_%H%M%S")
     );
     let path = desktop.join(&filename);
@@ -696,4 +698,18 @@ pub fn toggle_devtools(app: AppHandle) {
             }
         }
     }
+}
+
+/// 设置被控端模拟画面模式（仅调试用）
+/// - mock=true: 推送带实时时间的测试图像
+/// - mock=false: 恢复真实屏幕捕获
+#[tauri::command]
+pub async fn set_mock_capture(
+    mock: bool,
+    state: State<'_, AgentState>,
+) -> Result<(), String> {
+    tracing::info!("Command: set_mock_capture({})", mock);
+    let manager = state.manager.lock().await;
+    manager.set_mock_capture(mock);
+    Ok(())
 }

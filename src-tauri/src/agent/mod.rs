@@ -179,6 +179,13 @@ impl AgentManager {
     pub fn get_display_info(&self) -> crate::capture::DisplayInfo {
         self.capture_manager.get_display_info()
     }
+
+    /// 设置模拟画面模式（调试用）
+    pub fn set_mock_capture(&self, mock: bool) {
+        self.capture_manager.mock_capture
+            .store(mock, std::sync::atomic::Ordering::Relaxed);
+        tracing::info!("Mock capture mode: {}", mock);
+    }
 }
 
 #[cfg(test)]

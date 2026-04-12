@@ -16,6 +16,8 @@ interface GridViewProps {
   onFullscreen: (agentId: string) => void;
   frameKeyframeMap?: React.MutableRefObject<Map<number, boolean>>;
   agentKeyframeRef?: React.MutableRefObject<Map<string, { data: Uint8Array; frameId: number }>>;
+  /** 注册每个 agent 的 canvas 元素，供全屏模式直接复用 */
+  canvasRefMap?: React.MutableRefObject<Map<string, HTMLCanvasElement>>;
 }
 
 /**
@@ -26,7 +28,8 @@ const VideoCell: React.FC<{
   onFullscreen: (agentId: string) => void;
   frameKeyframeMap?: React.MutableRefObject<Map<number, boolean>>;
   agentKeyframeRef?: React.MutableRefObject<Map<string, { data: Uint8Array; frameId: number }>>;
-}> = ({ stream, onFullscreen, frameKeyframeMap, agentKeyframeRef }) => {
+  canvasRefMap?: React.MutableRefObject<Map<string, HTMLCanvasElement>>;
+}> = ({ stream, onFullscreen, frameKeyframeMap, agentKeyframeRef, canvasRefMap }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const decoderRef = useRef<VideoDecoder | null>(null);
   const frameCountRef = useRef(0);
@@ -43,12 +46,20 @@ const VideoCell: React.FC<{
   useEffect(() => {
     const supported = 'VideoDecoder' in window && 'VideoEncoder' in window;
     setSupportsWebCodecs(supported);
-    
     if (!supported) {
       setHasError(true);
       setErrorMessage('浏览器不支持 WebCodecs');
     }
   }, []);
+
+  // canvas 挂载时注册到 canvasRefMap，卸载时移除
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !canvasRefMap) return;
+    const map = canvasRefMap.current;
+    map.set(stream.agentId, canvas);
+    return () => { map.delete(stream.agentId); };
+  }, [stream.agentId, canvasRefMap]);
 
   // 重置解码器
   const resetDecoder = useCallback(() => {
@@ -66,6 +77,16 @@ const VideoCell: React.FC<{
     isWaitingRef.current = true;
     setIsWaitingForKeyframe(true);
   }, []);
+
+  // 从 agentKeyframeRef 获取缓存关键帧的稳定函数引用
+  const getCachedKeyframe = useCallback(() => {
+    return agentKeyframeRef?.current.get(stream.agentId);
+  }, [agentKeyframeRef, stream.agentId]);
+
+  // 从 frameKeyframeMap 查询 isKeyframe 的稳定函数引用
+  const getIsKeyframe = useCallback((frameId: number) => {
+    return frameKeyframeMap?.current.get(frameId);
+  }, [frameKeyframeMap]);
 
   // 初始化 VideoDecoder
   useEffect(() => {
@@ -131,7 +152,7 @@ const VideoCell: React.FC<{
 
       // 解码器就绪后，立即处理缓存的关键帧
       // 优先用 agentKeyframeRef（最新关键帧），其次用 pendingKeyframeRef
-      const cachedKf = agentKeyframeRef?.current.get(stream.agentId);
+      const cachedKf = getCachedKeyframe();
       const kfData = cachedKf?.data ?? pendingKeyframeRef.current;
       if (kfData) {
         pendingKeyframeRef.current = null;
@@ -158,11 +179,11 @@ const VideoCell: React.FC<{
     return () => {
       resetDecoder();
     };
-  }, [stream.agentId, supportsWebCodecs, resetDecoder]);
+  }, [stream.agentId, supportsWebCodecs, resetDecoder, getCachedKeyframe]);
 
   // 收到新帧时解码 - 依赖 frameId 确保每帧都触发，不依赖 frameData 引用
-  useEffect(() => {
-    // frameId 为 undefined 说明是 refreshConnections 触发的重复渲染，跳过
+  // frameKeyframeMap 和 stream.frameData 通过 ref/closure 访问，不需要加入依赖
+  useEffect(() => {    // frameId 为 undefined 说明是 refreshConnections 触发的重复渲染，跳过
     if (stream.frameId === undefined) return;
     if (!stream.frameData || stream.frameData.length === 0 || !supportsWebCodecs) {
       return;
@@ -171,7 +192,7 @@ const VideoCell: React.FC<{
     const decoder = decoderRef.current;
     if (!decoder || decoder.state === 'closed') {
       // 关键帧到达但解码器还未就绪，缓存它，等解码器就绪后处理
-      const isKf = (stream.frameId !== undefined && frameKeyframeMap?.current.get(stream.frameId)) 
+      const isKf = (stream.frameId !== undefined && getIsKeyframe(stream.frameId)) 
         || isKeyFrame(stream.frameData);
       if (isKf && stream.frameData) {
         console.info(`[VideoCell] 📦 Caching keyframe for ${stream.agentId} (decoder not ready)`);
@@ -180,7 +201,7 @@ const VideoCell: React.FC<{
       return;
     }
     if (decoder.state !== 'configured') {
-      const isKf = (stream.frameId !== undefined && frameKeyframeMap?.current.get(stream.frameId)) 
+      const isKf = (stream.frameId !== undefined && getIsKeyframe(stream.frameId)) 
         || isKeyFrame(stream.frameData);
       if (isKf && stream.frameData) {
         console.info(`[VideoCell] 📦 Caching keyframe for ${stream.agentId} (decoder not configured)`);
@@ -195,13 +216,12 @@ const VideoCell: React.FC<{
       }
 
       // 优先从 frameKeyframeMap 查询（后端权威来源），避免 refreshConnections 覆盖问题
-      // 如果 map 里没有，则用 isKeyFrame() 从数据检测
       const isKfFromMap = stream.frameId !== undefined 
-        ? frameKeyframeMap?.current.get(stream.frameId) 
+        ? getIsKeyframe(stream.frameId) 
         : undefined;
       const isKf = isKfFromMap !== undefined ? isKfFromMap : isKeyFrame(stream.frameData);
       
-      console.log(`[VideoCell] Processing frame for ${stream.agentId}: isKf=${isKf}(map=${isKfFromMap}), frameId=${stream.frameId}, size=${stream.frameData.length}B, decoderState=${decoder.state}`);
+      console.log(`[VideoCell] Processing frame for ${stream.agentId}: isKf=${isKf}, frameId=${stream.frameId}, size=${stream.frameData.length}B`);
 
       // 关键帧：保存并解除等待状态
       if (isKf) {
@@ -213,7 +233,7 @@ const VideoCell: React.FC<{
       
       // 还没收到关键帧，先检查 agentKeyframeRef 里是否有缓存的关键帧
       if (!isKf && !lastKeyframeRef.current) {
-        const cachedKf = agentKeyframeRef?.current.get(stream.agentId);
+        const cachedKf = getCachedKeyframe();
         if (cachedKf) {
           console.info(`[VideoCell] 🔄 Using cached keyframe from agentKeyframeRef for ${stream.agentId}, size: ${cachedKf.data.length}B`);
           try {
@@ -244,8 +264,9 @@ const VideoCell: React.FC<{
       setHasError(true);
       setErrorMessage(`解码失败: ${e instanceof Error ? e.message : '未知错误'}`);
     }
+  // stream.frameData 通过 stream.frameId 触发，不直接加入依赖（避免重复触发）
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stream.frameId, stream.agentId, supportsWebCodecs]);
+  }, [stream.frameId, stream.agentId, supportsWebCodecs, getCachedKeyframe, getIsKeyframe]);
 
   // 重试函数
   const handleRetry = useCallback(() => {
@@ -322,7 +343,7 @@ const VideoCell: React.FC<{
 /**
  * 网格视图组件
  */
-export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frameKeyframeMap, agentKeyframeRef }) => {
+export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frameKeyframeMap, agentKeyframeRef, canvasRefMap }) => {
   const calculateGridLayout = (count: number) => {
     if (count === 0) return { cols: 0, rows: 0 };
     if (count === 1) return { cols: 1, rows: 1 };
@@ -359,6 +380,7 @@ export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frame
           onFullscreen={onFullscreen}
           frameKeyframeMap={frameKeyframeMap}
           agentKeyframeRef={agentKeyframeRef}
+          canvasRefMap={canvasRefMap}
         />
       ))}
     </div>

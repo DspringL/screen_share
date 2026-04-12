@@ -5,6 +5,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { GridView, FullscreenView, ConnectionList, SettingsPanel } from '../components/controller';
 import { decodeFrameData, validateFrameData } from '../utils/frameDataProcessor';
+import { DebugBar } from '../components/DebugBar';
 
 interface VideoStream {
   agentId: string;
@@ -53,58 +54,8 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
   const frameKeyframeMapRef = useRef<Map<number, boolean>>(new Map());
   // 每个 agent 最新的关键帧数据，VideoCell 挂载时直接使用
   const agentKeyframeRef = useRef<Map<string, { data: Uint8Array; frameId: number }>>(new Map());
-
-  // 日志收集器 - 支持按钮导出
-  const logsRef = useRef<string[]>([]);
-  const [showDebugBar, setShowDebugBar] = useState(true);
-
-  const [exportStatus, setExportStatus] = useState<string>('');
-
-  const exportLogs = useCallback(async () => {
-    try {
-      const content = logsRef.current.join('\n');
-      const savedPath = await invoke<string>('save_log_file', { content });
-      console.info(`[LogExport] Saved ${logsRef.current.length} lines to: ${savedPath}`);
-      setExportStatus(`✅ 已保存到桌面: ${savedPath.split('/').pop()}`);
-      setTimeout(() => setExportStatus(''), 5000);
-    } catch (e) {
-      console.error('[LogExport] Failed to save log:', e);
-      setExportStatus(`❌ 保存失败: ${e}`);
-      setTimeout(() => setExportStatus(''), 5000);
-    }
-  }, []);
-
-  const toggleDevtools = useCallback(async () => {
-    try {
-      await invoke('toggle_devtools');
-    } catch (e) {
-      console.warn('toggle_devtools not available:', e);
-    }
-  }, []);
-
-  useEffect(() => {
-    const logs = logsRef.current;
-    const origLog = console.log.bind(console);
-    const origInfo = console.info.bind(console);
-    const origWarn = console.warn.bind(console);
-    const origError = console.error.bind(console);
-    const ts = () => {
-      const now = new Date();
-      // 本地时区完整日期时间
-      const pad = (n: number) => String(n).padStart(2, '0');
-      return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}.${String(now.getMilliseconds()).padStart(3,'0')}`;
-    };
-
-    console.log = (...args) => { logs.push(`[${ts()}] LOG   ${args.join(' ')}`); origLog(...args); };
-    console.info = (...args) => { logs.push(`[${ts()}] INFO  ${args.join(' ')}`); origInfo(...args); };
-    console.warn = (...args) => { logs.push(`[${ts()}] WARN  ${args.join(' ')}`); origWarn(...args); };
-    console.error = (...args) => { logs.push(`[${ts()}] ERROR ${args.join(' ')}`); origError(...args); };
-
-    return () => {
-      console.log = origLog; console.info = origInfo;
-      console.warn = origWarn; console.error = origError;
-    };
-  }, []);
+  /** GridView 中每个 agent 的 canvas 元素，全屏时直接复用 */
+  const canvasRefMap = useRef<Map<string, HTMLCanvasElement>>(new Map());
 
   // 自动测试模式：自动启动服务器（防止 StrictMode 双重触发）
   const autoStartedRef = useRef(false);
@@ -426,6 +377,8 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
           }
           frameData={streams.find(s => s.agentId === fullscreenAgent)?.frameData}
           isKeyframe={streams.find(s => s.agentId === fullscreenAgent)?.isKeyframe}
+          frameId={streams.find(s => s.agentId === fullscreenAgent)?.frameId}
+          sourceCanvas={canvasRefMap.current.get(fullscreenAgent)}
           onExit={handleExitFullscreen}
         />
       )}
@@ -437,9 +390,21 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
           <div className="bg-gray-800 border-b border-gray-700 p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                {onBack && !serverRunning && (
+                {onBack && (
                   <button
-                    onClick={onBack}
+                    onClick={async () => {
+                      if (serverRunning) {
+                        const msg = connections.length > 0
+                          ? `当前有 ${connections.length} 个被控端连接，确认停止服务器并返回吗？`
+                          : '确认停止服务器并返回吗？';
+                        if (!window.confirm(msg)) return;
+                        try { await invoke('stop_server'); } catch { /* ignore */ }
+                        setServerRunning(false);
+                        setStreams([]);
+                        setConnections([]);
+                      }
+                      onBack();
+                    }}
                     className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
                     title="返回模式选择"
                   >
@@ -506,56 +471,15 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
               </div>
             )}
 
-            {/* 调试工具栏 */}
-            {showDebugBar && (
-              <div className="mt-2 flex flex-col gap-1">
-                <div className="flex items-center gap-2 p-1.5 bg-gray-700 rounded text-xs text-gray-300">
-                  <span className="text-yellow-400 font-mono">🔧 调试</span>
-                  <button
-                    onClick={exportLogs}
-                    className="px-2 py-0.5 bg-blue-700 hover:bg-blue-600 rounded text-white transition-colors"
-                    title="导出日志到桌面"
-                  >
-                    📥 导出日志
-                  </button>
-                  <button
-                    onClick={() => { logsRef.current = []; setExportStatus('已清空'); setTimeout(() => setExportStatus(''), 2000); }}
-                    className="px-2 py-0.5 bg-gray-600 hover:bg-gray-500 rounded transition-colors"
-                    title="清空日志缓存"
-                  >
-                    🗑 清空
-                  </button>
-                  <button
-                    onClick={toggleDevtools}
-                    className="px-2 py-0.5 bg-gray-600 hover:bg-gray-500 rounded transition-colors"
-                    title="切换开发者工具（Console）"
-                  >
-                    🖥 Console
-                  </button>
-                  <span className="text-gray-500">|</span>
-                  <span className="text-gray-400 font-mono">{logsRef.current.length} 条</span>
-                  <button
-                    onClick={() => setShowDebugBar(false)}
-                    className="ml-auto px-1.5 py-0.5 text-gray-500 hover:text-gray-300 transition-colors"
-                    title="隐藏调试栏"
-                  >
-                    ✕
-                  </button>
-                </div>
-                {exportStatus && (
-                  <div className="px-2 py-1 bg-gray-800 rounded text-xs text-green-400 font-mono">
-                    {exportStatus}
-                  </div>
-                )}
-              </div>
-            )}
+            {/* 调试工具栏（仅开发模式） */}
+            <DebugBar role="controller" />
           </div>
 
           {/* 主内容区域 */}
           <div className="flex-1 flex overflow-hidden">
             {/* 网格视图 */}
             <div className="flex-1">
-              <GridView streams={streams} onFullscreen={handleFullscreen} frameKeyframeMap={frameKeyframeMapRef} agentKeyframeRef={agentKeyframeRef} />
+              <GridView streams={streams} onFullscreen={handleFullscreen} frameKeyframeMap={frameKeyframeMapRef} agentKeyframeRef={agentKeyframeRef} canvasRefMap={canvasRefMap} />
             </div>
 
             {/* 侧边栏 */}

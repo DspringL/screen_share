@@ -204,6 +204,8 @@ pub struct CaptureManager {
     capture_task: Option<tokio::task::JoinHandle<()>>,
     frame_tx: Option<tokio::sync::mpsc::Sender<EncodedFrame>>,
     sequence_number: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    /// 模拟画面模式：true 时推送带实时时间的测试图像，false 时捕获真实屏幕
+    pub mock_capture: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl CaptureManager {
@@ -220,6 +222,7 @@ impl CaptureManager {
             capture_task: None,
             frame_tx: None,
             sequence_number: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
+            mock_capture: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
         })
     }
 
@@ -286,6 +289,7 @@ impl CaptureManager {
         let encoder = self.encoder.take().context("Encoder not initialized")?;
         let mut capturer = create_platform_capturer()?;
         let sequence_number = self.sequence_number.clone();
+        let mock_capture = self.mock_capture.clone();
 
         let capture_task = tokio::spawn(async move {
             if let Err(e) = Self::capture_loop(
@@ -295,6 +299,7 @@ impl CaptureManager {
                 frame_tx,
                 shutdown_rx,
                 sequence_number,
+                mock_capture,
             )
             .await
             {
@@ -349,6 +354,7 @@ impl CaptureManager {
         frame_tx: tokio::sync::mpsc::Sender<EncodedFrame>,
         mut shutdown_rx: tokio::sync::broadcast::Receiver<()>,
         sequence_number: std::sync::Arc<std::sync::atomic::AtomicU64>,
+        mock_capture: std::sync::Arc<std::sync::atomic::AtomicBool>,
     ) -> Result<()> {
         use tokio::time::{interval, Duration};
 
@@ -365,12 +371,17 @@ impl CaptureManager {
         loop {
             tokio::select! {
                 _ = ticker.tick() => {
-                    // 捕获原始帧
-                    let raw_frame = match capturer.capture_frame() {
-                        Ok(frame) => frame,
-                        Err(e) => {
-                            tracing::warn!("Failed to capture frame: {}", e);
-                            continue;
+                    // 根据模式选择：真实屏幕捕获 or 模拟画面
+                    let raw_frame = if mock_capture.load(std::sync::atomic::Ordering::Relaxed) {
+                        // 生成带实时时间的模拟画面（1280x720 深色背景）
+                        Self::generate_mock_frame(1280, 720)
+                    } else {
+                        match capturer.capture_frame() {
+                            Ok(frame) => frame,
+                            Err(e) => {
+                                tracing::warn!("Failed to capture frame: {}", e);
+                                continue;
+                            }
                         }
                     };
 
@@ -586,6 +597,140 @@ impl CaptureManager {
     /// 根据当前帧率计算每帧之间的时间间隔。
     pub fn frame_interval_ms(&self) -> u64 {
         1000 / self.capture_rate as u64
+    }
+
+    /// 生成模拟画面帧（深色背景 + 居中实时时间）
+    fn generate_mock_frame(width: u32, height: u32) -> RawFrame {
+        let mut rgba = vec![0u8; (width * height * 4) as usize];
+
+        // 深色背景（深蓝灰色）
+        for i in 0..(width * height) as usize {
+            rgba[i * 4]     = 20;  // R
+            rgba[i * 4 + 1] = 25;  // G
+            rgba[i * 4 + 2] = 40;  // B
+            rgba[i * 4 + 3] = 255; // A
+        }
+
+        // 获取当前时间字符串
+        let now = chrono::Local::now();
+        let time_str = now.format("%Y-%m-%d %H:%M:%S").to_string();
+        let label = format!("🖥 模拟画面  {}", time_str);
+
+        // 用简单像素字体绘制文字（5x7 点阵，4倍放大）
+        Self::draw_text_centered(&mut rgba, width, height, &label, 4);
+
+        // 绘制边框
+        let border = 3u32;
+        let color = [80u8, 120, 200, 255];
+        for x in 0..width {
+            for b in 0..border {
+                let top = ((b * width + x) * 4) as usize;
+                let bot = (((height - 1 - b) * width + x) * 4) as usize;
+                rgba[top..top+4].copy_from_slice(&color);
+                rgba[bot..bot+4].copy_from_slice(&color);
+            }
+        }
+        for y in 0..height {
+            for b in 0..border {
+                let left  = ((y * width + b) * 4) as usize;
+                let right = ((y * width + width - 1 - b) * 4) as usize;
+                rgba[left..left+4].copy_from_slice(&color);
+                rgba[right..right+4].copy_from_slice(&color);
+            }
+        }
+
+        RawFrame {
+            width,
+            height,
+            data: rgba,
+            timestamp: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_millis() as u64,
+        }
+    }
+
+    /// 在 RGBA 缓冲区中央绘制文字（使用内置 5x7 点阵字体，scale 为放大倍数）
+    fn draw_text_centered(rgba: &mut [u8], width: u32, height: u32, text: &str, scale: u32) {
+        let ascii: String = text.chars().map(|c| if c.is_ascii() { c } else { ' ' }).collect();
+        let char_w = (6 * scale) as u32;
+        let char_h = (8 * scale) as u32;
+        let text_w = ascii.len() as u32 * char_w;
+        let text_h = char_h;
+
+        let start_x = if width > text_w { (width - text_w) / 2 } else { 0 };
+        let start_y = if height > text_h { (height - text_h) / 2 } else { 0 };
+
+        for (i, ch) in ascii.chars().enumerate() {
+            let bitmap = Self::char_bitmap(ch);
+            let cx = start_x + i as u32 * char_w;
+            for row in 0..7u32 {
+                for col in 0..5u32 {
+                    if bitmap[row as usize] & (1 << (4 - col)) != 0 {
+                        // 每个像素点放大为 scale×scale 的块
+                        for dy in 0..scale {
+                            for dx in 0..scale {
+                                let px = cx + col * scale + dx;
+                                let py = start_y + row * scale + dy;
+                                if px < width && py < height {
+                                    let idx = ((py * width + px) * 4) as usize;
+                                    rgba[idx]     = 255;
+                                    rgba[idx + 1] = 220;
+                                    rgba[idx + 2] = 80;
+                                    rgba[idx + 3] = 255;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// 返回字符的 5x7 点阵位图（每行 5 位）
+    fn char_bitmap(c: char) -> [u8; 7] {
+        match c {
+            '0' => [0x0E,0x11,0x13,0x15,0x19,0x11,0x0E],
+            '1' => [0x04,0x0C,0x04,0x04,0x04,0x04,0x0E],
+            '2' => [0x0E,0x11,0x01,0x06,0x08,0x10,0x1F],
+            '3' => [0x1F,0x02,0x04,0x02,0x01,0x11,0x0E],
+            '4' => [0x02,0x06,0x0A,0x12,0x1F,0x02,0x02],
+            '5' => [0x1F,0x10,0x1E,0x01,0x01,0x11,0x0E],
+            '6' => [0x06,0x08,0x10,0x1E,0x11,0x11,0x0E],
+            '7' => [0x1F,0x01,0x02,0x04,0x08,0x08,0x08],
+            '8' => [0x0E,0x11,0x11,0x0E,0x11,0x11,0x0E],
+            '9' => [0x0E,0x11,0x11,0x0F,0x01,0x02,0x0C],
+            ':' => [0x00,0x04,0x00,0x00,0x04,0x00,0x00],
+            '-' => [0x00,0x00,0x00,0x1F,0x00,0x00,0x00],
+            ' ' => [0x00,0x00,0x00,0x00,0x00,0x00,0x00],
+            'A' => [0x04,0x0A,0x11,0x11,0x1F,0x11,0x11],
+            'B' => [0x1E,0x11,0x11,0x1E,0x11,0x11,0x1E],
+            'C' => [0x0E,0x11,0x10,0x10,0x10,0x11,0x0E],
+            'D' => [0x1E,0x09,0x09,0x09,0x09,0x09,0x1E],
+            'E' => [0x1F,0x10,0x10,0x1E,0x10,0x10,0x1F],
+            'F' => [0x1F,0x10,0x10,0x1E,0x10,0x10,0x10],
+            'G' => [0x0E,0x11,0x10,0x17,0x11,0x11,0x0F],
+            'H' => [0x11,0x11,0x11,0x1F,0x11,0x11,0x11],
+            'I' => [0x0E,0x04,0x04,0x04,0x04,0x04,0x0E],
+            'J' => [0x07,0x02,0x02,0x02,0x02,0x12,0x0C],
+            'K' => [0x11,0x12,0x14,0x18,0x14,0x12,0x11],
+            'L' => [0x10,0x10,0x10,0x10,0x10,0x10,0x1F],
+            'M' => [0x11,0x1B,0x15,0x11,0x11,0x11,0x11],
+            'N' => [0x11,0x19,0x15,0x13,0x11,0x11,0x11],
+            'O' => [0x0E,0x11,0x11,0x11,0x11,0x11,0x0E],
+            'P' => [0x1E,0x11,0x11,0x1E,0x10,0x10,0x10],
+            'Q' => [0x0E,0x11,0x11,0x11,0x15,0x12,0x0D],
+            'R' => [0x1E,0x11,0x11,0x1E,0x14,0x12,0x11],
+            'S' => [0x0F,0x10,0x10,0x0E,0x01,0x01,0x1E],
+            'T' => [0x1F,0x04,0x04,0x04,0x04,0x04,0x04],
+            'U' => [0x11,0x11,0x11,0x11,0x11,0x11,0x0E],
+            'V' => [0x11,0x11,0x11,0x11,0x11,0x0A,0x04],
+            'W' => [0x11,0x11,0x11,0x15,0x15,0x1B,0x11],
+            'X' => [0x11,0x11,0x0A,0x04,0x0A,0x11,0x11],
+            'Y' => [0x11,0x11,0x0A,0x04,0x04,0x04,0x04],
+            'Z' => [0x1F,0x01,0x02,0x04,0x08,0x10,0x1F],
+            _   => [0x00,0x00,0x00,0x00,0x00,0x00,0x00],
+        }
     }
 }
 
