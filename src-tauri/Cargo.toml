@@ -1,9 +1,9 @@
 [package]
 name = "screenshare"
 version = "1.0.0"
-description = "人生一站有一站的精彩，一岁有一岁的味道"
+description = "一站有一站的精彩"
 authors = ["种庄稼的伯伯"]
-edition = "2021"
+edition = "2026"
 default-run = "screenshare"
 
 [lib]

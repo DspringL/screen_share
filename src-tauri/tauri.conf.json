@@ -19,8 +19,8 @@
       "icons/icon.ico"
     ],
     "copyright": "Copyright © 2026 种庄稼的伯伯. All rights reserved.",
-    "longDescription": "人生一站有一站的精彩，一岁有一岁的味道",
-    "shortDescription": "分心有术 - DaiL",
+    "longDescription": "一站有一站的精彩",
+    "shortDescription": "分心有术 - Fighting",
     "linux": {
       "deb": {
         "depends": [
