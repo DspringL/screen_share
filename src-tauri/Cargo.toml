@@ -1,8 +1,8 @@
 [package]
 name = "screenshare"
 version = "1.0.0"
-description = "跨平台屏幕共享系统"
-authors = ["ScreenShare Team"]
+description = "人生一站有一站的精彩，一岁有一岁的味道"
+authors = ["种庄稼的伯伯"]
 edition = "2021"
 default-run = "screenshare"
 

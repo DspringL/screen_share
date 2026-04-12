@@ -1,7 +1,7 @@
 {
-  "name": "screenshare",
+  "name": "dail",
   "version": "1.0.0",
-  "description": "跨平台屏幕共享系统",
+  "description": "人生一站有一站的精彩，一岁有一岁的味道",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -48,6 +48,7 @@
     "jsdom": "^29.0.2",
     "postcss": "^8.4.38",
     "prettier": "^3.2.5",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.4.3",
     "typescript": "^5.4.5",
     "vite": "^5.2.11",
