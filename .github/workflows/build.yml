@@ -17,27 +17,27 @@ jobs:
           - platform: macos-latest
             target: x86_64-apple-darwin
             name: macOS-Intel
-          
+
           # macOS Apple Silicon
           - platform: macos-latest
             target: aarch64-apple-darwin
             name: macOS-ARM
-          
+
           # Windows
           - platform: windows-latest
             target: x86_64-pc-windows-msvc
             name: Windows
 
     runs-on: ${{ matrix.platform }}
-    
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.2.2
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4.4.0
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Setup Rust
@@ -53,8 +53,7 @@ jobs:
 
       - name: Install dependencies (macOS)
         if: matrix.platform == 'macos-latest'
-        run: |
-          brew install nasm
+        run: brew install nasm
 
       - name: Install frontend dependencies
         run: npm ci
@@ -91,12 +90,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.2.2
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4.4.0
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Setup Rust
