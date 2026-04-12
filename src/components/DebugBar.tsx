@@ -17,7 +17,7 @@ export function DebugBar({ role, showMockCapture = false }: DebugBarProps) {
   const [status, setStatus] = useState('');
   const [visible, setVisible] = useState(true);
   const [isMock, setIsMock] = useState(false); // 模拟画面状态
-  const roleLabel = role === 'controller' ? '主控端' : '被控端';
+  const roleLabel = role === 'controller' ? 'Viewer' : 'Sharer';
   const roleColor = role === 'controller' ? 'text-blue-400' : 'text-green-400';
 
   useEffect(() => {

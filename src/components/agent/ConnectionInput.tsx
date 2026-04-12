@@ -25,7 +25,7 @@ export function ConnectionInput({ onConnect, disabled = false, initialAddress = 
   }, [initialAddress]);
 
   const handleConnect = () => {
-    if (!address.trim()) { setAddressError('请输入主控端地址'); return; }
+    if (!address.trim()) { setAddressError('请输入 Viewer 地址'); return; }
     if (!validateAddress(address)) { setAddressError('格式：IP:端口，例如 192.168.1.10:8888'); return; }
     onConnect(address, password || undefined);
   };
@@ -46,12 +46,12 @@ export function ConnectionInput({ onConnect, disabled = false, initialAddress = 
               d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
           </svg>
         </div>
-        <h2 className="text-base font-semibold text-white">连接到主控端</h2>
+        <h2 className="text-base font-semibold text-white">连接到 Viewer</h2>
       </div>
 
       {/* 地址输入 */}
       <div>
-        <label className="block text-xs font-medium text-gray-400 mb-1.5">主控端地址</label>
+        <label className="block text-xs font-medium text-gray-400 mb-1.5">Viewer 地址</label>
         <input
           type="text"
           value={address}

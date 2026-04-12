@@ -127,8 +127,8 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
             </button>
           )}
           <div>
-            <h1 className="text-2xl font-bold text-white">被控端</h1>
-            <p className="text-gray-500 text-sm">共享您的屏幕给主控端</p>
+            <h1 className="text-2xl font-bold text-white">分享端</h1>
+            <p className="text-gray-500 text-sm">共享您的屏幕给观看端</p>
           </div>
         </div>
 

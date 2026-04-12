@@ -60,8 +60,8 @@ function App() {
                     d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
-              <div className="text-white font-semibold mb-1">主控端</div>
-              <div className="text-gray-500 text-xs leading-relaxed">接收并查看远程屏幕画面</div>
+              <div className="text-white font-semibold mb-1">观看端</div>
+              <div className="text-gray-500 text-xs leading-relaxed">接收查看</div>
               <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
                 <svg className="w-4 h-4" style={{ color: '#e05a7a' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -87,8 +87,8 @@ function App() {
                     d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
-              <div className="text-white font-semibold mb-1">被控端</div>
-              <div className="text-gray-500 text-xs leading-relaxed">共享本机屏幕给主控端</div>
+              <div className="text-white font-semibold mb-1">分享端</div>
+              <div className="text-gray-500 text-xs leading-relaxed">共享本机屏幕给观看端</div>
               <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
                 <svg className="w-4 h-4" style={{ color: '#e05a7a' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

@@ -68,7 +68,7 @@ export function ConnectionStatus({ status, address, connectedAt, error, onDiscon
       {address && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between py-2 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-            <span className="text-xs text-gray-500">主控端地址</span>
+            <span className="text-xs text-gray-500">Sharer 地址</span>
             <span className="text-sm text-white font-mono">{address}</span>
           </div>
           {duration && (

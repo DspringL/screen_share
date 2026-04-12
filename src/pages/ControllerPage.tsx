@@ -412,7 +412,7 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
                       d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
                 </div>
-                <span className="text-sm font-semibold text-white">主控端</span>
+                <span className="text-sm font-semibold text-white">观看端</span>
               </div>
               {!serverRunning ? (
                 <div className="flex items-center gap-2 ml-2">
@@ -492,7 +492,7 @@ export const ControllerPage: React.FC<{ onBack?: () => void; autoStart?: boolean
               style={{ background: 'rgba(224,90,122,0.08)', border: '1px solid rgba(224,90,122,0.3)' }}>
               <span className="text-sm text-gray-300">
                 {connections.length > 0
-                  ? `当前有 ${connections.length} 个被控端连接，停止服务器并返回？`
+                  ? `当前有 ${connections.length} 个 Sharer 连接，停止服务器并返回？`
                   : '确认停止服务器并返回？'}
               </span>
               <div className="flex gap-2 flex-shrink-0">
