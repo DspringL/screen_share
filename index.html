@@ -8,8 +8,17 @@
     <meta name="author" content="种庄稼的伯伯" />
     <title>分心有术 · Fighting</title>
     <style>
-      html, body { overflow: hidden; user-select: none; }
+      html, body { margin: 0; overflow: hidden; user-select: none; }
     </style>
+    <!-- 阻止页面级滚动，但不影响子元素内部滚动 -->
+    <script>
+      document.addEventListener('wheel', function(e) {
+        // 只阻止直接在 body/html 上的滚动，有 overflow 的子元素不受影响
+        if (e.target === document.body || e.target === document.documentElement) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+    </script>
   </head>
   <body oncontextmenu="return false">
     <div id="root"></div>
