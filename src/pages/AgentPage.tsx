@@ -109,7 +109,7 @@ export function AgentPage({ onBack, autoConnect }: { onBack?: () => void; autoCo
   const isConnected = connectionStatus === Status.Connected || connectionStatus === Status.Disconnecting;
 
   return (
-    <div className="min-h-screen" style={{ background: 'radial-gradient(ellipse at 50% 0%, #1a0a10 0%, #0f0f13 60%)' }}>
+    <div className="h-screen overflow-y-auto" style={{ background: 'radial-gradient(ellipse at 50% 0%, #1a0a10 0%, #0f0f13 60%)' }}>
       {/* 顶部光晕 */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[500px] h-[200px] rounded-full opacity-15 blur-3xl pointer-events-none"
         style={{ background: 'radial-gradient(circle, #e05a7a 0%, transparent 70%)' }} />
