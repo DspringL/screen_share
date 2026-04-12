@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    needs: test  # 必须先通过 clippy/test 才执行构建
     strategy:
       fail-fast: false
       matrix:
