@@ -370,21 +370,27 @@ export const GridView: React.FC<GridViewProps> = ({ streams, onFullscreen, frame
   }
 
   return (
-    <div className="grid gap-2 p-3 h-full" style={{ background: '#0f0f13',
-        gridTemplateColumns: `repeat(${layout.cols}, 1fr)`,
-        gridTemplateRows: `repeat(${layout.rows}, 1fr)`,
-      }}
-    >
-      {streams.map((stream) => (
-        <VideoCell
-          key={stream.agentId}
-          stream={stream}
-          onFullscreen={onFullscreen}
-          frameKeyframeMap={frameKeyframeMap}
-          agentKeyframeRef={agentKeyframeRef}
-          canvasRefMap={canvasRefMap}
-        />
-      ))}
+    <div className="overflow-y-auto h-full" style={{ background: '#0f0f13' }}>
+      <div className="grid gap-2 p-3"
+        style={{
+          gridTemplateColumns: `repeat(${layout.cols}, 1fr)`,
+          // 每格固定最小高度，内容多时自然撑开可滚动
+          gridAutoRows: 'minmax(200px, 1fr)',
+          // 连接数少时撑满屏幕，多时自然溢出
+          minHeight: '100%',
+        }}
+      >
+        {streams.map((stream) => (
+          <VideoCell
+            key={stream.agentId}
+            stream={stream}
+            onFullscreen={onFullscreen}
+            frameKeyframeMap={frameKeyframeMap}
+            agentKeyframeRef={agentKeyframeRef}
+            canvasRefMap={canvasRefMap}
+          />
+        ))}
+      </div>
     </div>
   );
 };
