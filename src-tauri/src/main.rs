@@ -91,16 +91,9 @@ fn main() {
             commands::toggle_devtools,
             commands::set_mock_capture,
             commands::get_local_ip,
+            commands::set_window_size,
         ])
         .setup(|app| {
-            // 开发模式下开启开发者工具
-            #[cfg(debug_assertions)]
-            {
-                if let Some(window) = app.get_webview_window("main") {
-                    window.open_devtools();
-                }
-            }
-
             // 应用启动时加载会话历史
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {

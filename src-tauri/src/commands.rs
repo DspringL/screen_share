@@ -748,3 +748,39 @@ pub fn get_local_ip() -> String {
     tracing::warn!("未找到物理网卡 IP，降级使用 127.0.0.1");
     "127.0.0.1".to_string()
 }
+
+/// 调整窗口大小并设置是否可调整
+#[tauri::command]
+pub async fn set_window_size(
+    app: AppHandle,
+    width: u32,
+    height: u32,
+    min_width: u32,
+    min_height: u32,
+    resizable: bool,
+) -> Result<(), String> {
+    use tauri::{LogicalSize, Manager};
+
+    let window = app
+        .get_webview_window("main")
+        .ok_or("找不到主窗口")?;
+
+    // 先解除 resizable 限制
+    window.set_resizable(true).map_err(|e| e.to_string())?;
+
+    if resizable {
+        // 功能页：清除 max 限制，设置 min 和目标尺寸
+        window.set_max_size::<LogicalSize<u32>>(None).map_err(|e| e.to_string())?;
+        window.set_min_size(Some(LogicalSize::new(min_width, min_height))).map_err(|e| e.to_string())?;
+        window.set_size(LogicalSize::new(width, height)).map_err(|e| e.to_string())?;
+    } else {
+        // 首页：锁定尺寸
+        window.set_size(LogicalSize::new(width, height)).map_err(|e| e.to_string())?;
+        window.set_min_size(Some(LogicalSize::new(min_width, min_height))).map_err(|e| e.to_string())?;
+        window.set_max_size(Some(LogicalSize::new(width, height))).map_err(|e| e.to_string())?;
+        window.set_resizable(false).map_err(|e| e.to_string())?;
+    }
+
+    window.center().map_err(|e| e.to_string())?;
+    Ok(())
+}

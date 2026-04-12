@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { invoke } from "@tauri-apps/api/core";
 import { AgentPage } from "./pages/AgentPage";
 import { ControllerPage } from "./pages/ControllerPage";
 
@@ -7,33 +7,21 @@ const AUTO_MODE = import.meta.env.VITE_AUTO_MODE as string;
 const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
 const WINDOW_SIZES = {
-  home:       { width: 400,  height: 400,  minWidth: 400, minHeight: 400, maxWidth: 400,  maxHeight: 400,  resizable: false },
-  controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600, maxWidth: 9999, maxHeight: 9999, resizable: true  },
-  agent:      { width: 760,  height: 600,  minWidth: 600, minHeight: 480, maxWidth: 9999, maxHeight: 9999, resizable: true  },
+  home:       { width: 400,  height: 400,  minWidth: 400, minHeight: 400, resizable: false },
+  controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600, resizable: true  },
+  agent:      { width: 760,  height: 600,  minWidth: 600, minHeight: 480, resizable: true  },
 };
 
 async function resizeWindow(mode: keyof typeof WINDOW_SIZES) {
+  const s = WINDOW_SIZES[mode];
   try {
-    const win = getCurrentWindow();
-    const s = WINDOW_SIZES[mode];
-
-    // 1. 先解除 resizable 限制，否则 setSize 在锁定状态下无效
-    await win.setResizable(true);
-
-    if (s.resizable) {
-      // 功能页：清除 maxSize 限制（传 null），再设 minSize 和 size
-      await win.setMaxSize(null);
-      await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
-      await win.setSize(new LogicalSize(s.width, s.height));
-    } else {
-      // 首页：先设 size，再用 min/max 锁死
-      await win.setSize(new LogicalSize(s.width, s.height));
-      await win.setMinSize(new LogicalSize(s.minWidth, s.minHeight));
-      await win.setMaxSize(new LogicalSize(s.maxWidth, s.maxHeight));
-      await win.setResizable(false);
-    }
-
-    await win.center();
+    await invoke('set_window_size', {
+      width: s.width,
+      height: s.height,
+      minWidth: s.minWidth,
+      minHeight: s.minHeight,
+      resizable: s.resizable,
+    });
   } catch (e) {
     console.warn('窗口调整失败:', e);
   }
