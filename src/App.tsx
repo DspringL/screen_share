@@ -1,16 +1,36 @@
 import { useState, useEffect } from "react";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { AgentPage } from "./pages/AgentPage";
 import { ControllerPage } from "./pages/ControllerPage";
 
 const AUTO_MODE = import.meta.env.VITE_AUTO_MODE as string;
 const AUTO_AGENT_ADDRESS = import.meta.env.VITE_AUTO_AGENT_ADDRESS as string;
 
+// 各模式的窗口尺寸
+const WINDOW_SIZES = {
+  home:       { width: 480,  height: 560,  minWidth: 400, minHeight: 400 },
+  controller: { width: 1280, height: 800,  minWidth: 900, minHeight: 600 },
+  agent:      { width: 760,  height: 600,  minWidth: 600, minHeight: 480 },
+};
+
+async function resizeWindow(mode: keyof typeof WINDOW_SIZES) {
+  try {
+    const win = getCurrentWindow();
+    const s = WINDOW_SIZES[mode];
+    await win.setMinSize({ type: 'Logical', width: s.minWidth, height: s.minHeight });
+    await win.setSize({ type: 'Logical', width: s.width, height: s.height });
+    await win.center();
+  } catch (e) {
+    console.warn('窗口调整失败:', e);
+  }
+}
+
 function App() {
   const [mode, setMode] = useState<"controller" | "agent" | null>(null);
 
   useEffect(() => {
-    if (AUTO_MODE === "controller") setMode("controller");
-    else if (AUTO_MODE === "agent") setMode("agent");
+    if (AUTO_MODE === "controller") { resizeWindow("controller"); setMode("controller"); }
+    else if (AUTO_MODE === "agent") { resizeWindow("agent"); setMode("agent"); }
   }, []);
 
   if (!mode) {
@@ -43,7 +63,7 @@ function App() {
           {/* 模式选择卡片 */}
           <div className="flex gap-5 justify-center">
             <button
-              onClick={() => setMode("controller")}
+              onClick={() => { resizeWindow("controller"); setMode("controller"); }}
               className="group relative w-44 p-6 rounded-2xl text-left transition-all duration-300 hover:-translate-y-1"
               style={{
                 background: 'rgba(255,255,255,0.04)',
@@ -70,7 +90,7 @@ function App() {
             </button>
 
             <button
-              onClick={() => setMode("agent")}
+              onClick={() => { resizeWindow("agent"); setMode("agent"); }}
               className="group relative w-44 p-6 rounded-2xl text-left transition-all duration-300 hover:-translate-y-1"
               style={{
                 background: 'rgba(255,255,255,0.04)',
@@ -104,10 +124,10 @@ function App() {
   }
 
   if (mode === "agent") {
-    return <AgentPage onBack={() => setMode(null)} autoConnect={AUTO_MODE === "agent" ? AUTO_AGENT_ADDRESS : undefined} />;
+    return <AgentPage onBack={() => { resizeWindow("home"); setMode(null); }} autoConnect={AUTO_MODE === "agent" ? AUTO_AGENT_ADDRESS : undefined} />;
   }
 
-  return <ControllerPage onBack={() => setMode(null)} autoStart={AUTO_MODE === "controller"} />;
+  return <ControllerPage onBack={() => { resizeWindow("home"); setMode(null); }} autoStart={AUTO_MODE === "controller"} />;
 }
 
 export default App;
